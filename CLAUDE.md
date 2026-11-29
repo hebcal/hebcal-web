@@ -412,6 +412,10 @@ JSON files used at runtime: `holidays.json`, `drash.json`, `dailyLearningConfig.
 
 ### Templates
 EJS server-side templates live in `views/` (main pages) and `views/partials/` (reusable components).
+`src/render.js` compiles them and installs `ctx.render(view, locals)` (locals
+merged over `ctx.state`; `writeResp: false` returns the HTML without setting
+the body). See "Traps specific to www" under Performance Profiling for why it
+replaced `@koa/ejs` and the rules it depends on.
 
 ### Critical CSS
 `views/partials/critical-*.css` is above-the-fold CSS inlined by `header.ejs`
@@ -709,8 +713,8 @@ trimming in `hebcalApp()` before `renderForm()`**: `makeHebcalOptions` +
 and the `geonameid` lookup (`getLocationFromQuery` → `@hebcal/geo-sqlite`) is
 ~0% — better-sqlite3 is native with cached statements. Server-side work is
 ~0.3 ms/req; the 1–8 ms seen in production is network + gzip + Pino around it.
-The one real lever is the template render (~47% of server time), i.e. the
-`existsSync`-per-include finding above. (2) The page sent **no `Cache-Control`**,
+The one real lever was the template render (~47% of server time), since cut
+roughly in half by `src/render.js` (see below). (2) The page sent **no `Cache-Control`**,
 so Varnish cached it only at its 120s built-in default; `renderForm` now sets
 `public, max-age=6h` for anonymous requests and `private` whenever a `C` cookie
 is present. That cookie guard is load-bearing: the www VCL does **not** unset
@@ -726,62 +730,55 @@ whose samples land in that same `(vm)` bucket.
 Traps specific to www:
 
 - **Templates say `locals.foo`, not `foo`, and must keep saying it.**
-  `render()` in `app-www.js` passes `_with: false`, so ejs does not wrap the
-  compiled body in `with (locals || {})`. Inside a `with`, every identifier
-  resolves dynamically — V8 probes the locals object first even for ejs's own
-  `__append` — which cost ~23% of template execution, ~7% of server time.
-  A bare identifier now throws ReferenceError at render time instead of
+  `compileTemplate()` in `src/render.js` passes `_with: false`, so ejs does not
+  wrap the compiled body in `with (locals || {})`. Inside a `with`, every
+  identifier resolves dynamically — V8 probes the locals object first even for
+  ejs's own `__append` — which cost ~23% of template execution, ~7% of server
+  time. A bare identifier now throws ReferenceError at render time instead of
   silently resolving, so the tests catch a regression immediately.
   `tools/codemod/ejs-locals.mjs` converts a batch of new templates;
   `tools/codemod/template-locals-audit.mjs` catches the case it cannot see,
   where a name is both a passed-in local and a loop variable in the same file.
-- **`strict: true` buys nothing on top of that** — measured identical — and
-  `@koa/ejs` does not forward the option anyway (it passes a fixed subset of
-  compile options: no `strict`, `root`, `destructuredLocals`, `includer` or
-  `unsafePrototypeLocals`). It is still worth compiling with it once by hand
-  as a lint: it is what found `logoHtml` in `navbar.ejs` being assigned
-  without a declaration, i.e. leaking onto `globalThis` on every request.
-- **There are two copies of `ejs` installed, deliberately.** `@koa/ejs`
-  declares `ejs@^3.1.8` and gets a nested `node_modules/ejs` (3.1.10) that
-  renders every normal page; the top-level `ejs` (6.x) is reached by
-  `koa-error` → `consolidate`, which lazily `require('ejs')`, and renders
-  `error.ejs`. Patch or profile the wrong one and you will see nothing. An
-  `overrides` entry forcing everything to 6.x dedupes cleanly and is
-  byte-identical, but costs ~20% of template execution: ejs 6 shallow-copies
-  the locals into a null-prototype object on every render as
-  prototype-pollution mitigation, and since every `include()` then copies
-  *from* a dictionary-mode object, the cost compounds down a tree that is
-  ~34 template calls deep per request.
-- **`fs.existsSync()` runs once per `include()` per request** from ejs's
-  `getIncludePath`, ahead of the compiled-template cache. Setting
-  `options.includer` does **not** avoid it — ejs calls the includer *after*
-  `getIncludePath` has already resolved and stat-ed the path. What does avoid
-  it is an absolute include path (`/partials/footer.ejs`), which takes the
-  `options.root` branch and resolves with `path.resolve` alone — but
-  `@koa/ejs` never passes `root` down to ejs, so avoiding the stat means
-  replacing `@koa/ejs` with a local render helper that forwards `root` into
-  `ejs.compile`. Worth ~2% of server time across www generally
-  (`MODE=noexists node tools/perf/bench-ejs.js` for the ceiling). **This was
-  fully built and measured in Sep 2026, then ABANDONED — do not re-attempt
-  without new evidence.** The whole thing (local `src/render.js` +
-  every include in `views/` converted to absolute + the 4 `criticalCss` call
-  sites) lived on branch `ejs-render-helper-proto`. Verdict: the isolated
-  `/hebcal?v=0` form page (include-heavy, compute-light) looked great at −16%
-  template execution, but that is the best case and does not generalize. Weighting
-  the per-view delta by real traffic (w43 `access.log`, 24h, 440k HTML renders:
-  shabbat 35% / converter 31% / hebcal 21% / holidays 6% / sedrot 3%) gives only
-  **~0.012 ms saved per render, ~5.5% of template execution, ~1% of HTML server
-  time — a few CPU-seconds/day/host.** The saving is ~noise on the compute-heavy,
-  include-light pages that dominate the mix (converter, hebcal v=1) and only
-  reaches ~0.05 ms on include-heavy pages (holidays, sedrot). Not worth
-  permanently owning a hand-rolled replacement for `@koa/ejs` (with its
-  `writeResp`/`layout`/bundled-ejs-3.1.10 subtleties — get `writeResp:false`
-  wrong and the XML feeds break) for that. The output was proven byte-identical
-  (`capture-www.mjs`, 15 URLs) and the suite stayed green, so the *mechanism* is
-  sound and the numbers are trustworthy — the conclusion is that the gain is too
-  small, not that it didn't work. Bigger www levers remain the `@hebcal/hdate`
-  primitives, `calendar()`, and dayjs noted above; `_with:false` (already banked)
-  was a much larger single win than this would have been.
+- **`strict: true` buys nothing on top of that** — measured identical. It is
+  still worth compiling with it once by hand as a lint: it is what found
+  `logoHtml` in `navbar.ejs` being assigned without a declaration, i.e.
+  leaking onto `globalThis` on every request.
+- **Pages render through `src/render.js`, not `@koa/ejs` (removed Nov 2026).**
+  It compiles every template once (all `.ejs` at startup, so a syntax error
+  fails the boot; included `.min.js`/`.css` on first use) and makes
+  `include()` a cached path lookup plus a direct call that passes the locals
+  object through unchanged (`{...locals, ...data}` only when the include
+  passes data). That is safe only because **no template assigns to
+  `locals.*`** — keep it that way. It builds the function from
+  `ejs.Template#source`, which is not documented API; `test/render.test.js`
+  compares against stock `ejs.renderFile` so an ejs upgrade that changes it
+  fails there. There is one ejs (7.x); koa-error → consolidate `require('ejs')`s
+  the same copy for `error.ejs`. Templates are compiled once per process, so
+  editing a template means restarting the server (as it did under `@koa/ejs`).
+  **Why**: ejs 7's own `include()` shallow-copies the locals into a fresh
+  null-prototype object *twice* per include as prototype-pollution hardening,
+  and every `locals.foo` read on those dictionary-mode copies is slow too.
+  Replaying 1,500 traffic-weighted w53 URLs (Nov 2026): template render 0.37 →
+  0.18 ms/req (−51%), server CPU −13%, byte-identical on all 1,469 unique
+  URLs. A 2×2 ablation pinned the cost: re-adding just the two copies to the
+  direct renderer gives back all of it (0.39 ms), while ejs's per-include
+  `fs.existsSync`, options copy and cache lookup are noise, and so is `async`
+  (sync templates measured 0.004 ms faster, so `await include(...)` stays and
+  no codemod was needed). The Sep 2026 attempt below targeted `existsSync`,
+  which is why it found ~1%; the copies, and a wrapper that skips them, are
+  what matter. **Eta 4.6 was also tried and rejected**: a mechanical
+  conversion of all of `views/` (`<%-`→`<%~`, `<%#`→`<%/* */%>`, drop
+  `await`, `varName: 'locals'`, `autoTrim: false`, `escapeFunction:
+  ejs.escapeXML`) was byte-identical on 808 converter URLs but rendered in
+  0.119 ms vs 0.110 for `src/render.js` (its `include()` spreads the locals and
+  options and `JSON.stringify`s a path-cache key every call). After this change,
+  template execution is ~0.18 ms of ~1.7 ms per request, so no engine swap can
+  win much.
+- **Superseded: the Sep 2026 `existsSync` render helper.** Built on branch
+  `ejs-render-helper-proto` (absolute include paths forwarded via `root`), it
+  measured ~0.012 ms/render, ~1% of HTML server time, and was abandoned. It was
+  measured on ejs 3.1.10, before the October `overrides` put every page on ejs
+  7, and it still went through ejs's copying `include()`.
 
 ### A slow request blocks every other request on that process
 

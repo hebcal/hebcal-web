@@ -8,20 +8,13 @@
 // also holds idle time, GC and V8 internals. Wrapping the compiled function
 // gives a direct number instead.
 //
-// Set MODE=noexists to memoize `fs.existsSync`, which stands in for include
-// paths that resolve without touching the filesystem at all — ejs calls it once
-// per `include()` per request from `getIncludePath`, ahead of its own template
-// cache.
+// Templates are timed by wrapping each compiled function through
+// src/render.js's `wrapTemplate` hook.
 //
 // Must be run with the repo root as cwd (see server.js).
 import http from 'node:http';
-import fs from 'node:fs';
-import koaEjs from '@koa/ejs';
-
-const MODE = process.env.MODE || 'base';
-const modes = new Set(MODE.split(',').map((s) => s.trim()).filter(Boolean));
-const ejs = koaEjs.ejs;
-const origCompile = ejs.compile;
+import path from 'node:path';
+import {useRender} from '../../src/render.js';
 
 // An include runs inside its parent's timer, so the clock is charged once per
 // request no matter how deep the template tree goes.
@@ -30,19 +23,8 @@ let execCount = 0;
 let depth = 0;
 let running = 0n;
 
-if (modes.has('noexists')) {
-  const orig = fs.existsSync;
-  const memo = new Map();
-  fs.existsSync = function(p) {
-    let v = memo.get(p);
-    if (v === undefined) memo.set(p, v = orig.call(this, p));
-    return v;
-  };
-}
-
-ejs.compile = function(template, opts) {
-  const fn = origCompile.call(this, template, opts);
-  return function timed(data) {
+function wrapTemplate(fn) {
+  return function timed(...args) {
     if (depth++ === 0) running = process.hrtime.bigint();
     const leave = () => {
       if (--depth === 0) {
@@ -52,24 +34,21 @@ ejs.compile = function(template, opts) {
     };
     let out;
     try {
-      out = fn.call(this, data);
+      out = fn.apply(this, args);
     } catch (err) {
       leave();
       throw err;
     }
-    if (out && typeof out.then === 'function') {
-      return out.then((v) => {
-        leave(); return v;
-      }, (err) => {
-        leave(); throw err;
-      });
-    }
-    leave();
-    return out;
+    return out.then((v) => {
+      leave(); return v;
+    }, (err) => {
+      leave(); throw err;
+    });
   };
-};
+}
 
 const {app} = await import('../../src/app-www.js');
+useRender(app, path.resolve('views'), {wrapTemplate});
 const server = http.createServer(app.callback());
 await new Promise((res) => server.listen(0, res));
 const port = server.address().port;
@@ -127,7 +106,7 @@ const execMs = Number(execNs) / 1e6;
 const n = ROUNDS * urls.length;
 
 console.log(JSON.stringify({
-  mode: MODE, requests: n, topLevelRenders: execCount,
+  requests: n, topLevelRenders: execCount,
   wallMsPerReq: +(wallMs / n).toFixed(3),
   serverMsPerReq: +(srvMs / n).toFixed(3),
   templateExecMsPerReq: +(execMs / n).toFixed(3),

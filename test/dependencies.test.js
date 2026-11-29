@@ -18,7 +18,6 @@ const devDependencies = new Set(Object.keys(pkg.devDependencies));
 // Listed dependencies that no JavaScript in src/ imports, and why they stay.
 const NOT_IMPORTED = new Map([
   ['simpledotcss', 'deploy.sh copies simple.min.css into static/'],
-  ['ejs', 'koa-error renders error.ejs through consolidate, which require()s it'],
 ]);
 
 const builtins = new Set(builtinModules);

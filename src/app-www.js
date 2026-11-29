@@ -2,7 +2,7 @@ import {randomBytes} from 'node:crypto';
 import bodyParser from 'koa-bodyparser';
 import {rejectMethodsOnGetOnlyPaths} from './postRoutes.js';
 import error from 'koa-error';
-import render from '@koa/ejs';
+import {useRender} from './render.js';
 import serve from 'koa-static';
 import {setupGeoIp} from './geoip.js';
 import path from 'node:path';
@@ -131,19 +131,7 @@ useCompression(app, {brotliQuality: 6, zstdLevel: 6});
 
 useResponseLength(app);
 
-render(app, {
-  root: path.join(__dirname, '..', 'views'),
-  layout: false,
-  viewExt: 'ejs',
-  debug: false,
-  async: true,
-  // Compile without the `with (locals)` block that ejs wraps a template body
-  // in by default. Every identifier inside a `with` resolves dynamically —
-  // V8 has to probe the locals object first, even for calls to ejs's own
-  // __append — which costs about a fifth of template execution time here.
-  // The templates therefore say `locals.foo`, not `foo`.
-  _with: false,
-});
+useRender(app, path.join(__dirname, '..', 'views'));
 
 app.use(async function fixup1(ctx, next) {
   // force error middleware to use proper json response type

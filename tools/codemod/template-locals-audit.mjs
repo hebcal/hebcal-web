@@ -8,29 +8,28 @@
 // Boots the www app, renders the given URLs, and reports any template where a
 // bound name collides with a passed-in local. Coverage is only as good as the
 // URL list: templates never rendered are listed separately. Run it against the
-// pre-codemod sources, and widen coverage by hooking the same ejs.compile
-// patch into a vitest setupFile if a route is hard to reach by URL.
+// pre-codemod sources, and widen coverage by hooking the same wrapTemplate
+// into a vitest setupFile if a route is hard to reach by URL.
 //
 // Must be run with the repo root as cwd (see tools/perf/server.js).
 import http from 'node:http';
 import {execFileSync} from 'node:child_process';
-import koaEjs from '@koa/ejs';
+import path from 'node:path';
+import {useRender} from '../../src/render.js';
 
-const ejs = koaEjs.ejs;
-const orig = ejs.compile;
 const keys = new Map();
-ejs.compile = function(template, opts) {
-  const fn = orig.call(this, template, opts);
-  return function(data) {
-    const f = opts.filename.replace(process.cwd() + '/', '');
+function wrapTemplate(fn, filename) {
+  const f = filename.replace(process.cwd() + '/', '');
+  return function(data, ...rest) {
     let s = keys.get(f);
     if (!s) keys.set(f, s = new Set());
     for (const k of Object.keys(data || {})) s.add(k);
-    return fn.call(this, data);
+    return fn.call(this, data, ...rest);
   };
-};
+}
 
 const {app} = await import('../../src/app-www.js');
+useRender(app, path.resolve('views'), {wrapTemplate});
 const server = http.createServer(app.callback());
 await new Promise((r) => server.listen(0, r));
 const port = server.address().port;
