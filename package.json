@@ -67,7 +67,7 @@
     "@parcel/watcher": true
   },
   "dependencies": {
-    "@hebcal/core": "^6.16.3",
+    "@hebcal/core": "^6.17.0",
     "@hebcal/geo-sqlite": "^7.0.0",
     "@hebcal/hdate": "^0.23.1",
     "@hebcal/icalendar": "^7.0.6",

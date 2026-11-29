@@ -246,6 +246,9 @@ function getHolidayBegin(holiday, year, il) {
     const events = makeOmerEvents(year);
     return {multiYearBegin: [], holidayBegin: events};
   }
+  // multiYearBegin (prev/next links) is only used on year pages, and Shabbat
+  // Mevarchim events are only needed for it or for a Mevarchim page itself
+  const isYearPage = Boolean(year);
   year = year || new Date().getFullYear();
   const range = holidayYearRange[holiday] || [2, 8];
   const startYear = year - range[0];
@@ -255,11 +258,11 @@ function getHolidayBegin(holiday, year, il) {
     isHebrewYear: false,
     numYears,
     yomKippurKatan: false,
-    shabbatMevarchim: true,
+    shabbatMevarchim: isYearPage || holiday.startsWith('Shabbat Mevarchim'),
     il,
   });
   const events = events0.filter((ev) => ev.basename() === holiday);
-  const multiYearBegin = getFirstOcccurences(events0);
+  const multiYearBegin = isYearPage ? getFirstOcccurences(events0) : [];
   const holidayBegin = getFirstOcccurences(events);
   return {multiYearBegin, holidayBegin};
 }
