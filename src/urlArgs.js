@@ -264,39 +264,6 @@ export function makeCalendarSubtitleFromOpts(options, query) {
 }
 
 /**
- * @private
- * @param {import('@hebcal/core').CalOptions} options
- * @param {Object.<string,string>} query
- * @return {Object.<string,any>}
- */
-export function makeIcalOpts(options, query) {
-  const icalOpts = {...options};
-  const emoji = query.emoji;
-  if (emoji === '1' || emoji === 'on') {
-    icalOpts.emoji = true;
-  } else if (emoji === '0' || emoji === 'off') {
-    icalOpts.emoji = false;
-  }
-  for (const key of ['title', 'caldesc', 'publishedTTL', 'subscribe', 'relcalid']) {
-    const value = query[key];
-    if (!empty(value)) {
-      icalOpts[key] = value;
-    }
-  }
-  const color = query.color;
-  if (typeof color === 'string' && color.length) {
-    icalOpts.calendarColor = color.toUpperCase();
-  }
-  if (!icalOpts.title && !icalOpts.yahrzeit && !icalOpts.location && query.subscribe === '1') {
-    icalOpts.title = 'Hebcal ' + makeCalendarSubtitleFromOpts(icalOpts, query);
-    if (!icalOpts.caldesc && (icalOpts.noHolidays || icalOpts.noMajor)) {
-      icalOpts.caldesc = queryDescription(query, queryLongDescr);
-    }
-  }
-  return icalOpts;
-}
-
-/**
  * @param {string} cookieString
  * @param {Object.<string,string>} defaults
  * @param {Object.<string,string>} query0

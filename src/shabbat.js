@@ -4,7 +4,6 @@ import {checkFreshETag} from './etag.js';
 import {makeHebcalOptions, makeHebrewCalendar} from './calendar.js';
 import {
   httpRedirect,
-  jsonpBody,
   shortenUrl,
   utmSourceFromRef,
 } from './common.js';
@@ -30,7 +29,6 @@ import utc from 'dayjs/plugin/utc.js';
 import timezone from 'dayjs/plugin/timezone.js';
 import './dayjs-locales.js';
 import {GeoDb} from '@hebcal/geo-sqlite';
-import {myEventsToClassicApi} from './myEventsToClassicApi.js';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -38,6 +36,10 @@ dayjs.extend(timezone);
 const BASE_URL = 'https://www.hebcal.com/shabbat';
 
 export async function shabbatApp(ctx) {
+  if (ctx.request.query.cfg === 'json') {
+    // served exclusively by hebcal-api-go
+    ctx.throw(501, 'Please use hebcal-api-go for /shabbat?cfg=json');
+  }
   const isRedir = await geoIpRedirect(ctx);
   if (isRedir) {
     return;
@@ -87,13 +89,6 @@ export async function shabbatApp(ctx) {
     options.evPubDate = q.pubDate != 0;
     options.title = ctx.state.title;
     ctx.body = eventsToRss2(ctx.state.events, options);
-  } else if (q.cfg === 'json') {
-    const leyningOff = (q.leyning === 'off' || q.leyning === '0');
-    if (q.hdp === '1') {
-      ctx.state.options.heDateParts = true;
-    }
-    const obj = myEventsToClassicApi(ctx.state.events, ctx.state.options, !leyningOff);
-    ctx.body = jsonpBody(ctx, obj);
   } else {
     const p = makePropsForFullHtml(ctx);
     if (q.set !== 'off') {
@@ -212,7 +207,7 @@ function makeOptions(ctx) {
     q0.M = 'on';
   }
   const cfg = q0.cfg;
-  const isApi = (cfg === 'json' || cfg === 'i' || cfg === 'r' || cfg === 'j' || cfg === 'i2');
+  const isApi = (cfg === 'i' || cfg === 'r' || cfg === 'j' || cfg === 'i2');
   const q = isApi ? q0 : processCookieAndQuery(ctx.cookies.get('C'), {}, q0);
   cleanQuery(q);
   delete q.d;

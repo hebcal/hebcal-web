@@ -1,10 +1,10 @@
 import {empty} from './empty.js';
 import {checkFreshETag} from './etag.js';
 import {makeHebcalOptions, makeHebrewCalendar, getNumYears} from './calendar.js';
-import {jsonpBody, shortenUrl} from './common.js';
-import {cacheControl, CACHE_CONTROL_7DAYS} from './cacheControl.js';
+import {shortenUrl} from './common.js';
+import {cacheControl} from './cacheControl.js';
 import {cleanQuery} from './cleanQuery.js';
-import {langNames, localeMap, BYTE_ORDER_MARK} from './lang.js';
+import {langNames, localeMap} from './lang.js';
 import {
   hebcalFormDefaults,
   queryToName,
@@ -13,7 +13,6 @@ import {
   dailyLearningConfig,
   dailyLearningOpts,
   makeCalendarSubtitleFromOpts,
-  makeIcalOpts,
   processCookieAndQuery,
   urlArgs,
   fridgeGeoUrlArgs,
@@ -33,23 +32,25 @@ import {
   eventToClassicApiObject,
   locationToPlainObj,
   getCalendarTitle,
-  getDownloadFilename,
 } from '@hebcal/rest-api';
-import {eventsWithParshaToCsv} from './parshaCommon.js';
-import {eventToFullCalendar} from './fullcalendar.js';
 import {eventsToRss2} from './rss.js';
-import {makeIcalendar} from './icalCommon.js';
 import dayjs from 'dayjs';
 import localeData from 'dayjs/plugin/localeData.js';
 import './dayjs-locales.js';
 import '@hebcal/locales';
-import {myEventsToClassicApi} from './myEventsToClassicApi.js';
 
 dayjs.extend(localeData);
 
-const outputTypes = new Set(['json', 'fc', 'e', 'e2', 'csv', 'rss', 'ics']);
+const outputTypes = new Set(['rss']);
+
+// Output types served exclusively by hebcal-api-go
+const goOutputTypes = new Set(['json', 'fc', 'e', 'e2', 'csv', 'ics']);
 
 export function hebcalApp(ctx) {
+  const cfg = ctx.request.query.cfg;
+  if (goOutputTypes.has(cfg)) {
+    ctx.throw(501, `Please use hebcal-api-go for /hebcal?cfg=${cfg}`);
+  }
   const cookie = ctx.cookies.get('C');
   const q = (ctx.request.querystring.length === 0 && !cookie) ?
     {...hebcalFormDefaults} :
@@ -109,27 +110,10 @@ export function hebcalApp(ctx) {
   ctx.state.options = options;
   ctx.state.location = options.location;
   switch (q.cfg) {
-    case 'json':
-      renderJson(ctx);
-      break;
-    case 'fc':
-      renderFullCalendar(ctx);
-      break;
-    case 'e':
-    case 'e2':
-      checkYearRange(ctx);
-      ctx.body = renderLegacyJavascript(ctx);
-      break;
-    case 'csv':
-      ctx.body = renderCsv(ctx);
-      break;
     case 'rss':
       checkYearRange(ctx);
       ctx.body = renderRss(ctx);
       break;
-    case 'ics':
-      checkYearRange(ctx);
-      return renderIcal(ctx);
     default:
       if (q.v === '1') {
         return renderHtml(ctx);
@@ -148,29 +132,6 @@ function checkYearRange(ctx) {
   }
 }
 
-const maxEventsIcsSub = 2400;
-
-async function renderIcal(ctx) {
-  const cacheCtrlStr = longCacheCtrl(ctx) ? CACHE_CONTROL_7DAYS :
-    cacheControl(0.25);
-  ctx.set('Cache-Control', cacheCtrlStr);
-  if (isFresh(ctx)) {
-    return;
-  }
-  const options = ctx.state.options;
-  const events = makeHebrewCalendar(ctx, options);
-  if (events.length === 0) {
-    ctx.throw(400, 'No events');
-  }
-  ctx.response.attachment(getDownloadFilename(options) + '.ics');
-  ctx.response.type = 'text/calendar; charset=utf-8';
-  const icalOpt = makeIcalOpts(options, ctx.state.q);
-  icalOpt.utmSource = 'api';
-  icalOpt.utmMedium = 'icalendar';
-  const events1 = events.length > maxEventsIcsSub ? events.slice(0, maxEventsIcsSub) : events;
-  ctx.body = await makeIcalendar(events1, icalOpt);
-}
-
 function renderRss(ctx) {
   if (isFresh(ctx)) {
     return;
@@ -187,18 +148,6 @@ function renderRss(ctx) {
   const rss = eventsToRss2(events, options);
   ctx.response.type = 'application/rss+xml; charset=utf-8';
   return rss;
-}
-
-function renderCsv(ctx) {
-  if (isFresh(ctx)) {
-    return;
-  }
-  const options = ctx.state.options;
-  const events = makeHebrewCalendar(ctx, options);
-  const csv = eventsWithParshaToCsv(events, options);
-  ctx.response.attachment(getDownloadFilename(options) + '.csv');
-  ctx.response.type = 'text/x-csv; charset=utf-8';
-  return BYTE_ORDER_MARK + csv;
 }
 
 function renderForm(ctx, error) {
@@ -480,89 +429,4 @@ function makePrevNextUrl(q, options, events, isNext) {
 
 function isFresh(ctx) {
   return checkFreshETag(ctx, ctx.state.options, ctx.state.q);
-}
-
-function renderFullCalendar(ctx) {
-  ctx.set('Cache-Control', CACHE_CONTROL_7DAYS);
-  if (isFresh(ctx)) {
-    return;
-  }
-  const options = ctx.state.options;
-  for (const param of ['start', 'end']) {
-    if (options[param] === undefined) {
-      if (Array.isArray(ctx.state.q[param])) {
-        ctx.throw(400, `Invalid duplicate parameter '${param}'`);
-      }
-      ctx.throw(400, `Please specify required parameter '${param}'`);
-    }
-  }
-  const events = makeHebrewCalendar(ctx, options);
-  const location = options.location;
-  const tzid = location ? location.getTzid() : 'UTC';
-  ctx.body = events.map((ev) => {
-    const item = eventToFullCalendar(ev, tzid, options);
-    const emoji = ev.getEmoji();
-    if (emoji) {
-      item.emoji = emoji;
-    }
-    return item;
-  });
-}
-
-function renderJson(ctx) {
-  const cacheCtrlStr = longCacheCtrl(ctx) ? CACHE_CONTROL_7DAYS :
-    cacheControl(0.375);
-  ctx.set('Cache-Control', cacheCtrlStr);
-  if (isFresh(ctx)) {
-    return;
-  }
-  const options = ctx.state.options;
-  const events = makeHebrewCalendar(ctx, options);
-  const q = ctx.state.q;
-  const leyningOff = (q.leyning === 'off' || q.leyning === '0');
-  if (q.hdp === '1') {
-    options.heDateParts = true;
-  }
-  const obj = myEventsToClassicApi(events, options, !leyningOff);
-  ctx.body = jsonpBody(ctx, obj);
-}
-
-function renderLegacyJavascript(ctx) {
-  if (isFresh(ctx)) {
-    return;
-  }
-  const options = ctx.state.options;
-  options.numYears = 2;
-  const events = makeHebrewCalendar(ctx, options);
-  ctx.type = 'text/javascript';
-  const isoDate = new Date().toISOString();
-  if (ctx.state.q.cfg === 'e') {
-    const strs = events.map((ev) => {
-      const d = dayjs(ev.greg());
-      const fmtDt = d.format('YYYYMMDD');
-      const desc = ev.render(options.locale);
-      const url = ev.url() || '';
-      return `DefineEvent(${fmtDt},"${desc}","${url}","",0,0);`;
-    });
-    return `/*! ${isoDate} */\n` + strs.join('\n');
-  } else {
-    const strs = events.map((ev) => {
-      const d = dayjs(ev.greg());
-      const url = ev.url();
-      const obj = {d: Number(d.format('YYYYMMDD')), s: ev.render(options.locale)};
-      if (url) {
-        obj.u = shortenUrl(url);
-      }
-      return JSON.stringify(obj);
-    });
-    return `/*! ${isoDate} */\n` +
-      'if(typeof HEBCAL=="undefined"||!HEBCAL){var HEBCAL={};}\nHEBCAL.eraw2=[\n' +
-      strs.join(',\n') + `];
-HEBCAL.jec2events=HEBCAL.eraw2.map(function(e){
-var f={eventDate:''+e.d,eventDescription:e.s};
-if(e.u){f.eventLink=e.u[0]=="/"?"https://www.hebcal.com"+e.u:e.u}
-return f;
-});
-`;
-  }
 }

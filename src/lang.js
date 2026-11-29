@@ -137,17 +137,6 @@ export const localeMap = {
   'uk': 'uk',
 };
 
-/**
- * UTF-8 byte order mark prefixed onto every .csv download.
- *
- * Excel on Windows still assumes the legacy ANSI code page for a .csv unless
- * the file opens with a BOM, so Hebrew, Cyrillic, or even an English smart
- * apostrophe arrive as mojibake without one. Nearly every English CSV ends up
- * with at least one non-ASCII character anyway, so we add it unconditionally
- * rather than checking the locale.
- */
-export const BYTE_ORDER_MARK = '\uFEFF';
-
 export const lgToLocale = {
   h: 'he',
   a: 'ashkenazi',

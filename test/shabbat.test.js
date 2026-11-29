@@ -25,7 +25,6 @@ describe('Shabbat Routes', () => {
 
   it.each([
     ['/shabbat?geonameid=293397&M=on&lg=h&gy=2025&gm=12&gd=24', 'html'],
-    ['/shabbat?cfg=json&geonameid=293397&M=on&lg=h&gy=2025&gm=12&gd=24', 'json'],
     ['/shabbat/?geonameid=5128581', 'html'],
     ['/shabbat/browse/italy-lombardy', 'html'],
     ['/shabbat/browse/sitemap.xml', 'xml'],
@@ -110,6 +109,12 @@ describe('Fridge Routes', () => {
     expect(response.type).toContain('html');
   });
 
+  it('returns 501 for /shabbat?cfg=json (moved to hebcal-api-go)', async () => {
+    const response = await request(server)
+        .get('/shabbat?cfg=json&geonameid=293397&M=on&gy=2025&gm=12&gd=24');
+    expect(response.status).toBe(501);
+  });
+
   it('returns 501 for /shabbat/fridge.cgi (moved to hebcal-api-go)', async () => {
     const response = await request(server)
         .get('/shabbat/fridge.cgi?geonameid=293397&yt=G&year=2026');
@@ -136,10 +141,6 @@ describe('ZIP code lookup with mock database', () => {
 describe('Shabbat 304 Not Modified (ETag / If-None-Match)', () => {
   it('handles conditional requests for HTML', async () => {
     await expectConditionalEtag(server, '/shabbat?geonameid=293397&M=on&lg=h&gy=2025&gm=12&gd=24');
-  });
-
-  it('handles conditional requests for cfg=json', async () => {
-    await expectConditionalEtag(server, '/shabbat?cfg=json&geonameid=293397&gy=2025&gm=12&gd=24');
   });
 
   // /shabbat/browse uses a local isFresh() wrapper around checkFreshETag().

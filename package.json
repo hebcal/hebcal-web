@@ -70,7 +70,6 @@
     "@hebcal/core": "^6.17.0",
     "@hebcal/geo-sqlite": "^7.0.0",
     "@hebcal/hdate": "^0.23.1",
-    "@hebcal/icalendar": "^7.0.6",
     "@hebcal/learning": "^6.13.2",
     "@hebcal/leyning": "^10.1.1",
     "@hebcal/locales": "^7.0.0",
