@@ -26,9 +26,7 @@ import {
 import {emailForm, emailVerify, emailSubscriptionStatus} from './email.js';
 import {emailOpen} from './emailOpen.js';
 import {fridgeIndex} from './fridge.js';
-import {hdateJavascript, hdateXml} from './hdate.js';
-import {dafYomiRss} from './dafYomiRss.js';
-import {parshaRss} from './parshaRss.js';
+import {hdateJavascript} from './hdate.js';
 import {hebcalApp} from './hebcal.js';
 import {holidayApp} from './holidayApp.js';
 import {homepage} from './homepage.js';
@@ -235,10 +233,10 @@ Sitemap: https://www.hebcal.com/home/sitemap.xml
       });
     } else if (rpath.startsWith('/etc/hdate-') && rpath.endsWith('.js')) {
       return hdateJavascript(ctx);
-    } else if (rpath.startsWith('/etc/hdate-') && rpath.endsWith('.xml')) {
-      return hdateXml(ctx);
-    } else if ((rpath.startsWith('/etc/dafyomi-') || rpath.startsWith('/etc/myomi-')) && rpath.endsWith('.xml')) {
-      return dafYomiRss(ctx);
+    } else if ((rpath.startsWith('/etc/hdate-') || rpath.startsWith('/etc/dafyomi-') ||
+        rpath.startsWith('/etc/myomi-')) && rpath.endsWith('.xml')) {
+      // RSS feeds served exclusively by hebcal-api-go
+      ctx.throw(501, `Please use hebcal-api-go for ${rpath}`);
     } else if (rpath.startsWith('/sedrot/')) {
       checkSlash(rpath, 8);
       if (rpath === '/sedrot/') {
@@ -246,7 +244,8 @@ Sitemap: https://www.hebcal.com/home/sitemap.xml
       } else if (rpath === '/sedrot/grid') {
         return parshaMultiYearIndex(ctx);
       } else if (rpath.endsWith('.xml')) {
-        return parshaRss(ctx);
+        // RSS feeds served exclusively by hebcal-api-go
+        ctx.throw(501, `Please use hebcal-api-go for ${rpath}`);
       } else if (/^\/sedrot\/.+\.csv$/.test(rpath)) {
         ctx.set('Cache-Control', CACHE_CONTROL_7DAYS);
         return parshaCsv(ctx);

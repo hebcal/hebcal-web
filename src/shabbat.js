@@ -24,7 +24,6 @@ import '@hebcal/locales';
 import dayjs from 'dayjs';
 import {countryNames, getEventCategories, shouldRenderBrief, makeAnchor,
   appendIsraelAndTracking} from '@hebcal/rest-api';
-import {eventsToRss2} from './rss.js';
 import utc from 'dayjs/plugin/utc.js';
 import timezone from 'dayjs/plugin/timezone.js';
 import './dayjs-locales.js';
@@ -36,9 +35,10 @@ dayjs.extend(timezone);
 const BASE_URL = 'https://www.hebcal.com/shabbat';
 
 export async function shabbatApp(ctx) {
-  if (ctx.request.query.cfg === 'json') {
+  const cfg = ctx.request.query.cfg;
+  if (cfg === 'json' || cfg === 'r') {
     // served exclusively by hebcal-api-go
-    ctx.throw(501, 'Please use hebcal-api-go for /shabbat?cfg=json');
+    ctx.throw(501, `Please use hebcal-api-go for /shabbat?cfg=${cfg}`);
   }
   const isRedir = await geoIpRedirect(ctx);
   if (isRedir) {
@@ -82,13 +82,6 @@ export async function shabbatApp(ctx) {
     ctx.body = html.split('\n').map((line) => {
       return 'document.write("' + line.replaceAll('"', '\\"') + '");\n';
     }).join('');
-  } else if (q.cfg === 'r') {
-    ctx.type = 'application/rss+xml; charset=utf-8';
-    options.mainUrl = selfUrl;
-    options.selfUrl = ctx.state.rssUrl;
-    options.evPubDate = q.pubDate != 0;
-    options.title = ctx.state.title;
-    ctx.body = eventsToRss2(ctx.state.events, options);
   } else {
     const p = makePropsForFullHtml(ctx);
     if (q.set !== 'off') {

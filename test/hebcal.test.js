@@ -61,19 +61,9 @@ describe('ZIP code lookup with mock database', () => {
 });
 
 describe('Hebcal output formats', () => {
-  it.each([
-    {cfg: 'rss', type: 'xml', text: '<rss', what: 'RSS XML'},
-  ])('should return $what with cfg=$cfg', async ({cfg, type, text}) => {
-    const response = await request(server)
-        .get(`/hebcal?v=1&cfg=${cfg}&maj=on&year=2026&month=3`);
-    expect(response.status).toBe(200);
-    expect(response.type).toContain(type);
-    expect(response.text).toContain(text);
-  });
-
   it('should send X-Content-Type-Options: nosniff', async () => {
     const response = await request(server)
-        .get('/hebcal?v=1&cfg=rss&maj=on&year=2026&month=3');
+        .get('/hebcal?v=1&maj=on&year=2026&month=3&set=off');
     expect(response.headers['x-content-type-options']).toBe('nosniff');
   });
 });
@@ -160,7 +150,6 @@ describe('Hebcal HTML rendering options', () => {
 
 describe('304 Not Modified (ETag / If-None-Match)', () => {
   it.each([
-    ['cfg=rss', '/hebcal?v=1&cfg=rss&maj=on&year=2026&month=3'],
     ['HTML calendar (no cfg)', '/hebcal?v=1&maj=on&year=2026&month=3&set=off'],
   ])('handles conditional requests for %s', async (what, url) => {
     await expectConditionalEtag(server, url);
@@ -190,9 +179,9 @@ describe('/hebcal far-future years', () => {
     expect(response.status).toBe(200);
   });
 
-  it('still rejects out-of-range years for .rss, as before', async () => {
+  it('returns 501 for cfg=rss (moved to hebcal-api-go)', async () => {
     const response = await request(server).get(cal(9999, '&cfg=rss'));
-    expect(response.status).toBe(410);
+    expect(response.status).toBe(501);
   });
 });
 

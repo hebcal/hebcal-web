@@ -22,8 +22,6 @@ import {possiblySetCookie} from './cookie.js';
 import {
   getDefaultYear,
   getDefaultHebrewYear,
-  yearIsOutsideNarrowGregRange,
-  yearIsOutsideNarrowHebRange,
 } from './dateUtil.js';
 import {makeDownloadProps} from './makeDownloadProps.js';
 import {flags, HDate, Locale, DailyLearning} from '@hebcal/core';
@@ -33,7 +31,6 @@ import {
   locationToPlainObj,
   getCalendarTitle,
 } from '@hebcal/rest-api';
-import {eventsToRss2} from './rss.js';
 import dayjs from 'dayjs';
 import localeData from 'dayjs/plugin/localeData.js';
 import './dayjs-locales.js';
@@ -41,10 +38,8 @@ import '@hebcal/locales';
 
 dayjs.extend(localeData);
 
-const outputTypes = new Set(['rss']);
-
 // Output types served exclusively by hebcal-api-go
-const goOutputTypes = new Set(['json', 'fc', 'e', 'e2', 'csv', 'ics']);
+const goOutputTypes = new Set(['json', 'fc', 'e', 'e2', 'csv', 'ics', 'rss']);
 
 export function hebcalApp(ctx) {
   const cfg = ctx.request.query.cfg;
@@ -64,9 +59,6 @@ export function hebcalApp(ctx) {
     options = makeHebcalOptions(ctx.db, q);
   } catch (err) {
     const status = err.status || 400;
-    if (outputTypes.has(q.cfg)) {
-      ctx.throw(status, err);
-    }
     if (q.v === '1') {
       ctx.status = status;
       q.v = '0';
@@ -103,51 +95,14 @@ export function hebcalApp(ctx) {
     q.v = '0';
     error = {message: `Hebrew year cannot be greater than 13760: ${options.year}`};
   }
-  if (error && ctx.status === 400 && outputTypes.has(q.cfg)) {
-    ctx.throw(ctx.status, error);
-  }
   ctx.state.q = q;
   ctx.state.options = options;
   ctx.state.location = options.location;
-  switch (q.cfg) {
-    case 'rss':
-      checkYearRange(ctx);
-      ctx.body = renderRss(ctx);
-      break;
-    default:
-      if (q.v === '1') {
-        return renderHtml(ctx);
-      } else {
-        return renderForm(ctx, error);
-      }
+  if (q.v === '1') {
+    return renderHtml(ctx);
+  } else {
+    return renderForm(ctx, error);
   }
-}
-
-function checkYearRange(ctx) {
-  const options = ctx.state.options;
-  if (typeof options.year === 'number' &&
-      ((options.isHebrewYear && yearIsOutsideNarrowHebRange(options.year)) ||
-      (!options.isHebrewYear && yearIsOutsideNarrowGregRange(options.year)))) {
-    ctx.throw(410, `No calendar for year ${options.year}`);
-  }
-}
-
-function renderRss(ctx) {
-  if (isFresh(ctx)) {
-    return;
-  }
-  const options = ctx.state.options;
-  const events = makeHebrewCalendar(ctx, options);
-  const q = {...ctx.state.q};
-  delete q.cfg;
-  options.mainUrl = 'https://www.hebcal.com/hebcal?' + urlArgs(q);
-  options.selfUrl = 'https://www.hebcal.com/hebcal?' + urlArgs(ctx.state.q);
-  options.utmSource = 'api';
-  options.utmMedium = 'rss';
-  options.evPubDate = true;
-  const rss = eventsToRss2(events, options);
-  ctx.response.type = 'application/rss+xml; charset=utf-8';
-  return rss;
 }
 
 function renderForm(ctx, error) {

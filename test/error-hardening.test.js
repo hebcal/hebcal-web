@@ -19,8 +19,6 @@ describe('www server: bad-parameter hardening', () => {
   it.each([
     ['download-link geonameid beyond int32 range (holidays)',
       '/holidays/?geo=geoname&geonameid=999999999999'],
-    ['Daf Yomi RSS before the cycle began',
-      '/etc/dafyomi-en.xml?gy=1&gm=1&gd=1'],
     ['parsha index in a year before triennial support',
       '/sedrot/?gy=1&gm=1&gd=1'],
   ])('400 for %s', async (why, url) => {

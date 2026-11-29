@@ -47,11 +47,12 @@ describe('Advanced Sedrot Routes', () => {
     expect(response.text).toMatch(/<title>Weekly Torah Readings - Parashat haShavua - Hebcal<\/title>/);
   });
 
-  it('should return 200 for parsha RSS feed', async () => {
-    const response = await request(server)
-        .get('/sedrot/index.xml');
-    expect(response.status).toBe(200);
-    expect(response.type).toContain('xml');
+  it.each([
+    '/sedrot/index.xml',
+    '/sedrot/israel-he.xml',
+  ])('returns 501 for parsha RSS feed %s (moved to hebcal-api-go)', async (url) => {
+    const response = await request(server).get(url);
+    expect(response.status).toBe(501);
   });
 
   it('should handle parsha CSV file', async () => {

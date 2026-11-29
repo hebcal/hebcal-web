@@ -115,6 +115,12 @@ describe('Fridge Routes', () => {
     expect(response.status).toBe(501);
   });
 
+  it('returns 501 for /shabbat?cfg=r (moved to hebcal-api-go)', async () => {
+    const response = await request(server)
+        .get('/shabbat?cfg=r&geonameid=293397&M=on&gy=2025&gm=12&gd=24');
+    expect(response.status).toBe(501);
+  });
+
   it('returns 501 for /shabbat/fridge.cgi (moved to hebcal-api-go)', async () => {
     const response = await request(server)
         .get('/shabbat/fridge.cgi?geonameid=293397&yt=G&year=2026');
