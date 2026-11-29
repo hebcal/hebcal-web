@@ -166,6 +166,19 @@ describe('Holiday Detail with Gregorian Year', () => {
     expect(response.text).toContain('1700');
   });
 
+  it('should omit the Tanakh section through 1752', async () => {
+    const before = await request(server).get('/holidays/chanukah-1555');
+    expect(before.status).toBe(200);
+    expect(before.text).not.toContain('id="reading"');
+    expect(before.text).not.toContain('Sefaria Tanakh');
+    const at1752 = await request(server).get('/holidays/chanukah-1752');
+    expect(at1752.status).toBe(200);
+    expect(at1752.text).not.toContain('id="reading"');
+    const after = await request(server).get('/holidays/chanukah-1753');
+    expect(after.status).toBe(200);
+    expect(after.text).toContain('id="reading"');
+  });
+
 });
 
 describe('Holiday Detail Content Verification', () => {

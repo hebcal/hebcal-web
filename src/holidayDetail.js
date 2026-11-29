@@ -393,6 +393,13 @@ function makeChanukahItems(hyear) {
  * @param {any} next
  */
 function makeHolidayReadings(meta, holiday, year, il, next) {
+  if (year && year <= 1752) {
+    // Omit the Tanakh section (and its References entries) for years up to
+    // the Gregorian calendar adoption in Britain and its colonies. Returning
+    // before any calendar()/leyning lookup leaves meta.reading unset, which
+    // is what hides both from the template.
+    return;
+  }
   meta.reading = meta.reading || {};
   if (year) {
     const events = calendar({
