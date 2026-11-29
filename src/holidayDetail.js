@@ -13,6 +13,7 @@ import {yearIsOutsideGregRange} from './dateUtil.js';
 import {httpRedirect, wrapHebrewInSpans, getBaseFromPath,
   lightCandlesWhen,
   hebrewFontPreload,
+  jsonForScript,
 } from './common.js';
 import {categories, holidays, israelOnly, getFirstOcccurences, eventToHolidayItem,
   eventToHolidayItemBase,
@@ -47,10 +48,11 @@ for (const [holiday, meta] of Object.entries(holidayMeta)) {
  * @param {Event[]} events
  * @param {string} holiday
  * @param {boolean} il
+ * @param {Date} now
  * @return {any[]}
  */
-function makeOccursOn(events, holiday, il) {
-  const nowAbs = greg.greg2abs(new Date());
+function makeOccursOn(events, holiday, il, now) {
+  const nowAbs = greg.greg2abs(now);
   const occursOn = events
       .filter((ev) => holiday === ev.basename())
       .map((ev) => eventToHolidayItem(ev, il));
@@ -124,92 +126,266 @@ export async function holidayDetail(ctx) {
   if (checkFreshETag(ctx, q, attrs)) {
     return;
   }
+  const view = await makeHolidayDetailView({
+    holiday, year, dateSuffix, il, now, rpath: ctx.request.path,
+  });
+  if (view === null) {
+    httpRedirect(ctx, `/holidays/${holidayAnchor}`);
+    return;
+  }
+  hebrewFontPreload(ctx);
+  await ctx.render('holidayDetail', view);
+}
+
+const shaloshRegalim = {Sukkot: true, Pesach: true, Shavuot: true};
+
+/**
+ * Builds everything views/holidayDetail.ejs prints, as plain JSON-safe data:
+ * strings, numbers, booleans, null, and arrays/objects of those. No dayjs,
+ * HDate or Event objects, and no undefined. The template only prints fields
+ * and branches on them (tools/viewmodel/lint-templates.js enforces this), so
+ * this object is the whole contract for the page -- the same JSON could drive
+ * a Go html/template port. Fields ending in `Html`/`Json` are already escaped
+ * and are printed raw.
+ * test/holidayDetailView.test.js snapshots it.
+ * @param {Object} params
+ * @param {string} params.holiday canonical holiday name, e.g. `Chanukah`
+ * @param {number|null} params.year Gregorian year from the URL, if any
+ * @param {string} [params.dateSuffix] the URL's year or YYYYMMDD suffix
+ * @param {boolean} params.il Israel schedule
+ * @param {Date} params.now
+ * @param {string} params.rpath request path, for the Israel/Diaspora toggle
+ * @return {Promise<Object|null>} null when the holiday doesn't occur in range
+ */
+export async function makeHolidayDetailView({holiday, year, dateSuffix, il, now, rpath}) {
+  const holidayAnchor = makeAnchor(holiday);
   const meta = await getHolidayMeta(holiday);
-  const {multiYearBegin, holidayBegin} = getHolidayBegin(holiday, year, il);
-  const occursOn = makeOccursOn(holidayBegin, holiday, il);
+  const {multiYearBegin, holidayBegin} = getHolidayBegin(holiday, year, il, now);
+  const occursOn = makeOccursOn(holidayBegin, holiday, il, now);
   if (holiday === OMER_TITLE) {
     for (const item of occursOn) {
       item.href = '/omer/' + item.hd.getFullYear();
     }
   }
-  const next = dateSuffix?.length === 8 ?
+  const current = dateSuffix?.length === 8 ?
     occursOn.find((item) => item.d.format('YYYYMMDD') === dateSuffix) :
     year ? occursOn.find((item) => item.d.year() === year) :
       occursOn.find((item) => item.ppf === 'future');
-  if (next === undefined) {
-    httpRedirect(ctx, `/holidays/${holidayAnchor}`);
-    return;
+  if (current === undefined) {
+    return null;
   }
-  const idx = year ? multiYearBegin.indexOf(next.event) : -1;
-  const prevNext = {};
-  if (idx !== -1) {
-    prevNext.prev = eventToHolidayItemBase(multiYearBegin[idx - 1], il);
-    prevNext.next = eventToHolidayItemBase(multiYearBegin[idx + 1], il);
-  }
-  const cats = next.categories;
+  const idx = year ? multiYearBegin.indexOf(current.event) : -1;
+  const prev = idx === -1 ? null : prevNextView(multiYearBegin[idx - 1], il);
+  const next = idx === -1 ? null : prevNextView(multiYearBegin[idx + 1], il);
+  const cats = current.categories;
   const category0 = cats.length === 1 ? cats[0] : cats[1];
   const category = categories[category0] || categories.minor;
-  next.ppf = 'current';
-  makeHolidayReadings(meta, holiday, year, il, next);
-  const [nextObserved, nextObservedHtml] = makeNextObserved(next, year, il);
-  const descrShort = getHolidayDescription(next.event, true);
-  const descrMedium0 = getHolidayDescription(next.event, false) || next.event.memo || '';
+  current.ppf = 'current';
+  makeHolidayReadings(meta, holiday, year, il, current);
+  const [nextObserved, nextObservedHtml] = makeNextObserved(current, year, il, now);
+  const ev = current.event;
+  const descrShort = getHolidayDescription(ev, true);
+  const descrMedium0 = getHolidayDescription(ev, false) || ev.memo || '';
   const descrMediumP = appendPeriod(descrMedium0);
-  const descrMedium = next.event.hasFlag('SHABBAT_MEVARCHIM') ?
-    descrMediumP + ' ' + appendPeriod(next.event.memo) : descrMediumP;
+  const descrMedium = ev.hasFlag('SHABBAT_MEVARCHIM') ?
+    descrMediumP + ' ' + appendPeriod(ev.memo) : descrMediumP;
   const sentences = descrMedium0.split(/\.\s+/).slice(0, 2);
   const descFirstTwo = appendPeriod(sentences.join('. '));
   const descrLong = appendPeriod(meta.about.text || meta.wikipedia?.text) || descrMedium;
-  const hebrew = Locale.lookupTranslation(holiday, 'he') || next.event.render('he');
-  const title = makePageTitle(holiday, year, il, descrShort);
   const today = dayjs(now);
   const noindex = Boolean(year && (year <= 1752 || year > today.year() + 100));
-  const upcomingHebrewYear = next.hd.getFullYear();
+  const upcomingHebrewYear = current.hd.getFullYear();
   const translations0 = Object.keys(langNames)
       .map((lang) => Locale.lookupTranslation(holiday, lang))
       .filter((s) => typeof s === 'string')
       .concat(holiday);
   const translations = Array.from(new Set(translations0)).sort((a, b) => a.localeCompare(b));
-  const jsonLD = makeJsonLD(noindex, year, next.event, il, meta);
-  const isShaloshRegalim = shaloshRegalim[holiday];
+  const jsonLD = makeJsonLD(noindex, year, ev, il, meta);
+  const isShaloshRegalim = Boolean(shaloshRegalim[holiday]);
+  const holidayQ = smartApostrophes(holiday);
+  const readings = makeReadingsView(meta.reading);
+  const chanukahItems = holiday === 'Chanukah' ? makeChanukahRows(upcomingHebrewYear, now) : null;
   const pesachSukkotItems = isShaloshRegalim && holiday !== 'Shavuot' ?
-    makeMultiDayHolidayItems(holiday, upcomingHebrewYear, il) :
-    null;
-  hebrewFontPreload(ctx);
-  await ctx.render('holidayDetail', {
-    title,
-    year,
-    holiday,
-    holidayQ: smartApostrophes(holiday),
-    holidayAnchor,
-    hebrew,
-    descrShort: smartApostrophes(descrShort),
-    descrMedium: smartApostrophes(descrMedium),
-    descFirstTwo: smartApostrophes(descFirstTwo),
-    descrLong: wrapHebrewInSpans(smartApostrophes(descrLong)),
-    categoryId: category.id,
-    categoryName: category.name,
-    currentItem: next,
-    nextObserved,
-    nextObservedHtml,
-    upcomingHebrewYear,
-    occursOn,
-    meta,
+    makePesachSukkotRows(holiday, upcomingHebrewYear, il) : null;
+  const wikiHref = typeof meta.wikipedia?.href === 'string' ? meta.wikipedia.href : null;
+  return {
+    title: makePageTitle(holiday, year, il, descrShort),
+    canonicalUrl: `https://www.hebcal.com/holidays/${holidayAnchor}` +
+      (year ? '-' + year : '') + (il && isShaloshRegalim ? '?i=on' : ''),
     noindex,
-    today,
-    jsonLD,
+    metaDescription: `${smartApostrophes(descFirstTwo)} ${holidayQ} ${nextObserved}`,
+    keywords: translations.join(','),
+    holiday,
+    holidayQ,
+    holidayAnchor,
     il,
-    chanukahItems: holiday === 'Chanukah' ? makeChanukahItems(upcomingHebrewYear) : null,
     isShaloshRegalim,
+    breadcrumb: makeBreadcrumb(holiday, holidayAnchor, year, il, upcomingHebrewYear, category),
+    yearText: year ? String(year) : '',
+    headingHebrewYear: year ? upcomingHebrewYear : null,
+    warnEarly: Boolean(year && year <= 1178),
+    warn1752: Boolean(year && year > 1178 && year <= 1752),
+    hebrew: Locale.lookupTranslation(holiday, 'he') || ev.render('he'),
+    descrShort: smartApostrophes(descrShort),
+    emoji: holiday === 'Chanukah' ? '🕎' : (ev.getEmoji() || ''),
+    upcomingHebrewYear,
+    nextObservedHtml,
+    currentParsha: current.parsha ? current.parsha.join('-') : null,
+    photo: meta.photo ? {
+      fn: meta.photo.fn,
+      avif: meta.photo.avif || null,
+      alt: meta.photo.caption || holiday,
+      width: meta.photo.dimensions[640].width,
+      height: meta.photo.dimensions[640].height,
+    } : null,
+    descrLongHtml: wrapHebrewInSpans(smartApostrophes(descrLong)),
+    about: {name: meta.about.name, href: meta.about.href},
+    wikipediaAltHref: meta.about.name !== 'Wikipedia' ? wikiHref : null,
+    chanukahItems,
     pesachSukkotItems,
-    translations,
-    emoji: holiday === 'Chanukah' ? '🕎' : (next.event.getEmoji() || ''),
-    prev: prevNext.prev,
-    next: prevNext.next,
-  });
+    ilToggleHref: rpath + (il ? '' : '?i=on'),
+    showIsraelFlag: il && isShaloshRegalim,
+    hebrewDatesPlural: occursOn[0].duration > 1,
+    occursOn: occursOn.map(occursOnRow),
+    showYearForm: holiday !== 'Asara B\'Tevet',
+    readings,
+    showReadingNav: readings !== null && readings.length >= 3,
+    showStrassfeld: cats.length < 2 || cats[1] !== 'modern',
+    wikipedia: wikiHref ? {href: wikiHref, title: meta.wikipedia.title} : null,
+    books: Array.isArray(meta.books) ? meta.books.map(bookView) : null,
+    prev,
+    next,
+    hasPrevNext: prev !== null || next !== null,
+    structuredDataJson: !noindex && !current.d.isBefore(today) && jsonLD ?
+      jsonForScript(jsonLD) : null,
+  };
 }
 
-const shaloshRegalim = {Sukkot: true, Pesach: true, Shavuot: true};
+/**
+ * Breadcrumb links, both the visible nav and the BreadcrumbList JSON-LD.
+ * The JSON-LD holiday URL adds `?i=on` only for Pesach/Shavuot, while the
+ * canonical URL adds it for all three Shalosh Regalim; kept as it was.
+ * @param {string} holiday
+ * @param {string} holidayAnchor
+ * @param {number|null} year
+ * @param {boolean} il
+ * @param {number} hyear
+ * @param {{id: string, name: string}} category
+ * @return {Object}
+ */
+function makeBreadcrumb(holiday, holidayAnchor, year, il, hyear, category) {
+  const ilSuffix = il ? '?i=on' : '';
+  const ldSuffix = il && (holiday === 'Shavuot' || holiday === 'Pesach') ? '?i=on' : '';
+  const yearPath = `/holidays/${hyear - 3761}-${hyear - 3760}${ilSuffix}`;
+  const yearSlug = year ? `-${year}` : '';
+  return {
+    indexHref: `/holidays/${ilSuffix}`,
+    indexUrl: `https://www.hebcal.com/holidays/${ilSuffix}`,
+    yearName: year ? hyear : null,
+    yearHref: year ? `${yearPath}#${category.id}` : null,
+    yearUrl: year ? `https://www.hebcal.com${yearPath}` : null,
+    categoryName: category.name,
+    categoryHref: `/holidays/${ilSuffix}#${category.id}`,
+    holidayJson: JSON.stringify(holiday).slice(1, -1),
+    holidayUrl: `https://www.hebcal.com/holidays/${holidayAnchor}${yearSlug}${ldSuffix}`,
+  };
+}
+
+/**
+ * @param {any} item from eventToHolidayItem()
+ * @return {Object}
+ */
+function occursOnRow(item) {
+  return {
+    href: item.href,
+    year: item.d.year(),
+    hebrewYear: typeof item.anchorDate === 'string' && item.anchorDate.length === 8 ?
+      item.hd.getFullYear() : null,
+    parsha: item.parsha ? item.parsha.join('-') : null,
+    ppf: item.ppf,
+    timeClass: item.ppf === 'current' ? 'text-burgundy' : item.ppf,
+    startIsoDate: item.startIsoDate,
+    startDowHtml: item.startDowHtml,
+    startMonDayHtml: item.startMonDayHtml,
+    endIsoDate: item.endIsoDate,
+    endDowHtml: item.endDowHtml,
+    endMonDayHtml: item.endMonDayHtml,
+    hdRange: item.hdRange,
+  };
+}
+
+/**
+ * @param {Event|undefined} ev
+ * @param {boolean} il
+ * @return {Object|null}
+ */
+function prevNextView(ev, il) {
+  if (ev === undefined) {
+    return null;
+  }
+  const item = eventToHolidayItemBase(ev, il);
+  return {
+    href: item.href,
+    startIsoDate: item.startIsoDate,
+    dateHtml: item.d.format('D[&nbsp;]MMMM'),
+    name: item.name.replaceAll('\'', '’'),
+  };
+}
+
+/**
+ * @param {any} book from getHolidayMeta()
+ * @return {Object}
+ */
+function bookView(book) {
+  return {
+    ASIN: book.ASIN,
+    text: book.text,
+    shortTitle: book.shortTitle,
+    author: book.author || null,
+    avif: typeof book.avif === 'object',
+    width: book.dimensions?.width || 104,
+    height: book.dimensions?.height || 160,
+  };
+}
+
+/**
+ * @param {Object<string,any>|undefined} readingMap meta.reading, keyed by name
+ * @return {Object[]|null}
+ */
+function makeReadingsView(readingMap) {
+  if (readingMap === undefined) {
+    return null;
+  }
+  return Object.entries(readingMap).map(([item, reading]) => {
+    const d = reading.d;
+    const mincha = item.endsWith(' (Mincha)') ? '-mincha' : '';
+    return {
+      id: reading.id,
+      shortName: reading.shortName,
+      title: item.replaceAll('\'', '’'),
+      anchorId: d ? `r-${d.format('YYYY-MM-DD')}${mincha}` : null,
+      hebrew: reading.hebrew || null,
+      note: reading.note || null,
+      dateIso: d ? d.format('YYYY-MM-DD') : null,
+      dateDow: d ? d.format('dddd') : null,
+      dateLong: d ? d.format('D MMMM YYYY') : null,
+      dateHebrew: d ? reading.hd.toString().replaceAll('\'', '’') : null,
+      summary: reading.summary || null,
+      parsha: reading.parsha ? reading.parsha.join('-') : null,
+      torahHtml: reading.torahHtml || null,
+      torahHref: reading.torahHref || null,
+      fullkriyah: reading.fullkriyah || null,
+      haftaraHtml: reading.haftaraHtml || null,
+      haftaraNumV: reading.haftaraNumV || null,
+      haftaraReason: reading.reason?.haftara || null,
+      sephardicHtml: reading.sephardicHtml || null,
+      sephardicNumV: reading.sephardicNumV || null,
+      sephardicReason: reading.reason?.sephardic || null,
+      alt: reading.alt || null,
+      megillah: reading.megillah || null,
+    };
+  });
+}
 
 function makePageTitle(holiday, year, il, descrShort) {
   const titleYear = year ? ' ' + year : '';
@@ -241,12 +417,12 @@ const holidayYearRange = {
   'Shushan Purim Katan': [7, 20],
 };
 
-function getHolidayBegin(holiday, year, il) {
+function getHolidayBegin(holiday, year, il, now) {
   if (holiday === OMER_TITLE) {
-    const events = makeOmerEvents(year);
+    const events = makeOmerEvents(year, now);
     return {multiYearBegin: [], holidayBegin: events};
   }
-  year = year || new Date().getFullYear();
+  year = year || now.getFullYear();
   const range = holidayYearRange[holiday] || [2, 8];
   const startYear = year - range[0];
   const numYears = range[1];
@@ -284,10 +460,11 @@ function doIsraelRedir(ctx, holiday) {
  * @param {any} item
  * @param {number} year
  * @param {boolean} il
+ * @param {Date} now0
  * @return {string[]}
  */
-function makeNextObserved(item, year, il) {
-  const now = dayjs();
+function makeNextObserved(item, year, il, now0) {
+  const now = dayjs(now0);
   const isPast = year ? !item.d.isSameOrAfter(now, 'd') : false;
   const verb = isPast ? (item.duration ? 'began' : 'occurred') : (item.duration ? 'begins' : 'occurs');
   const dateStrShort = item.d.format('D-MMM-YYYY');
@@ -312,9 +489,9 @@ function makeNextObserved(item, year, il) {
   return [nextObserved + endObserved, nextObservedHtml + endObservedHtml];
 }
 
-function makeOmerEvents(year) {
+function makeOmerEvents(year, now) {
   const events = [];
-  const hy = year ? year + 3757 : new HDate().getFullYear() - 1;
+  const hy = year ? year + 3757 : new HDate(now).getFullYear() - 1;
   for (let i = 0; i < 11; i++) {
     const hd = new HDate(16, months.NISAN, hy + i);
     events.push(new Event(hd, OMER_TITLE, flags.OMER_COUNT, {emoji: '㊾'}));
@@ -328,58 +505,75 @@ const KEYCAP_DIGITS = [
 ];
 
 /**
- * @param {string} holiday
- * @param {number} hyear
- * @param {boolean} il
- * @return {any[]}
+ * The date cells shared by the Chanukah and Pesach/Sukkot day-by-day tables.
+ * @param {Event} ev
+ * @return {Object}
  */
-function makeMultiDayHolidayItems(holiday, hyear, il) {
-  const nowHd = new HDate();
-  const nowAbs = nowHd.abs();
-  const events = calendar({year: hyear, isHebrewYear: true, il});
-  const items = events
-      .filter((ev) => ev.basename() === holiday)
-      .map((ev) => {
-        const hd = ev.getDate();
-        const d = dayjs(hd.greg());
-        const abs = hd.abs();
-        const ppf = abs === nowAbs ? 'current' : abs < nowAbs ? 'past' : 'future';
-        return {
-          hd,
-          d,
-          ppf,
-          desc: ev.render('en'),
-          event: ev,
-          yomtov: ev.hasFlag('CHAG'),
-          monthDayHtml: wrapDisplaySpans('sm', d.format('MMM D'), d.format('MMMM D')),
-        };
-      });
-  return items;
+function dayRowDate(ev) {
+  const d = dayjs(ev.getDate().greg());
+  return {
+    isoDate: d.format('YYYY-MM-DD'),
+    dow: d.format('dddd'),
+    monthDayHtml: wrapDisplaySpans('sm', d.format('MMM D'), d.format('MMMM D')),
+    year: d.year(),
+  };
 }
 
 /**
+ * @param {string} holiday
  * @param {number} hyear
- * @return {any[]}
+ * @param {boolean} il
+ * @return {Event[]}
  */
-function makeChanukahItems(hyear) {
-  const nowHd = new HDate();
-  if (hyear < nowHd.getFullYear()) {
+function multiDayEvents(holiday, hyear, il) {
+  return calendar({year: hyear, isHebrewYear: true, il})
+      .filter((ev) => ev.basename() === holiday);
+}
+
+/**
+ * Day-by-day table for Pesach and Sukkot; yom tov days are bold.
+ * @param {string} holiday
+ * @param {number} hyear
+ * @param {boolean} il
+ * @return {Object[]}
+ */
+function makePesachSukkotRows(holiday, hyear, il) {
+  return multiDayEvents(holiday, hyear, il).map((ev, i) => ({
+    ...dayRowDate(ev),
+    showYear: i === 0,
+    weightClass: ev.hasFlag('CHAG') ? 'fw-bold' : 'fw-normal',
+    desc: ev.render('en').replaceAll('\'', '’'),
+  }));
+}
+
+/**
+ * Candle-lighting table, only for this year or later.
+ * @param {number} hyear
+ * @param {Date} now
+ * @return {Object[]|null}
+ */
+function makeChanukahRows(hyear, now) {
+  if (hyear < new HDate(now).getFullYear()) {
     return null;
   }
-  const items = makeMultiDayHolidayItems('Chanukah', hyear, false);
-  for (const item of items) {
-    const dow = item.hd.getDay();
-    item.when = lightCandlesWhen(dow);
-    const ev = item.event;
+  const rows = multiDayEvents('Chanukah', hyear, false).map((ev) => {
     const candles = typeof ev.chanukahDay === 'number' ? ev.chanukahDay + 1 : 1;
-    if (candles === 9) {
-      item.day8 = true;
-    } else {
-      item.candles = candles;
-      item.digit = KEYCAP_DIGITS[candles];
-    }
+    const day8 = candles === 9;
+    return {
+      ...dayRowDate(ev),
+      showYear: false,
+      day8,
+      candles: day8 ? null : candles,
+      candlesWord: candles === 1 ? 'candle' : 'candles',
+      digit: day8 ? null : KEYCAP_DIGITS[candles],
+      when: lightCandlesWhen(ev.getDate().getDay()),
+    };
+  });
+  for (const row of rows) {
+    // the year is shown on the first row, and again if it changes
+    row.showYear = row === rows[0] || row.year !== rows[0].year;
   }
-  return items;
+  return rows;
 }
 
 /**

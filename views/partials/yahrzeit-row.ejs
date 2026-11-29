@@ -1,6 +1,6 @@
 <div class="yahrzeit-row" id="row<%=locals.num%>">
 <div class="row gy-1 gx-2 mb-3 align-items-center mt-1">
-<div class="col-auto form-floating"><input class="form-control" type="text" name="n<%=locals.num%>" id="n<%=locals.num%>" value="<%= locals.q['n'+locals.num] || '' %>" placeholder="Name" autocomplete="off" <%- locals.pmIgnore || '' %>>
+<div class="col-auto form-floating"><input class="form-control" type="text" name="n<%=locals.num%>" id="n<%=locals.num%>" value="<%= locals.q['n'+locals.num] || '' %>" placeholder="Name" autocomplete="off" <%- locals.pmIgnoreHtml %>>
 <label class="form-label" for="n<%=locals.num%>">Name</label></div>
 <div class="col-auto"><select name="t<%=locals.num%>" id="t<%=locals.num%>" class="form-select" aria-label="Anniversary type">
  <option <%= (locals.q['t'+locals.num] === 'Yahrzeit') ? 'selected' : '' %>>Yahrzeit</option>
@@ -28,7 +28,7 @@
  <option <%= locals.q['m'+locals.num] == 12 ? 'selected' : '' %> value="12">12-Dec</option>
 </select>
 <label class="form-label" for="m<%=locals.num%>">Month</label></div>
-<div class="col-auto form-floating"><input class="form-control" type="text" inputmode="numeric" name="y<%=locals.num%>" id="y<%=locals.num%>" value="<%= locals.q['y'+locals.num] || '' %>" size="4" maxlength="4" pattern="\d*" placeholder="Year" title="Enter a year, for example 1970" autocomplete="off" <%- locals.pmIgnore || '' %>>
+<div class="col-auto form-floating"><input class="form-control" type="text" inputmode="numeric" name="y<%=locals.num%>" id="y<%=locals.num%>" value="<%= locals.q['y'+locals.num] || '' %>" size="4" maxlength="4" pattern="\d*" placeholder="Year" title="Enter a year, for example 1970" autocomplete="off" <%- locals.pmIgnoreHtml %>>
 <label class="form-label" for="y<%=locals.num%>">Year</label>
 <div class="invalid-feedback">Please enter a valid Gregorian year.</div>
 </div>

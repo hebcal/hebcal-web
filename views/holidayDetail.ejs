@@ -1,12 +1,12 @@
 <%- await include('partials/header.ejs', {
   criticalCss: 'critical-holiday-detail.css',
 }) -%>
-<link rel="canonical" href="https://www.hebcal.com/holidays/<%= locals.holidayAnchor %><%= locals.year ? '-' + locals.year : '' %><%= (locals.il && locals.isShaloshRegalim) ? '?i=on' : '' %>">
+<link rel="canonical" href="<%= locals.canonicalUrl %>">
 <% if (locals.noindex) { %><meta name="robots" content="noindex, nofollow"><% } %>
-<% if (locals.prev !== undefined) { %><link rel="prev" href="<%=locals.prev.href%>"><% } %>
-<% if (locals.next !== undefined) { %><link rel="next" href="<%=locals.next.href%>"><% } %>
-<meta name="description" content="<%=locals.descFirstTwo%> <%=locals.holidayQ%> <%=locals.nextObserved%>">
-<meta name="keywords" content="<%=locals.translations.join(',')%>">
+<% if (locals.prev) { %><link rel="prev" href="<%=locals.prev.href%>"><% } %>
+<% if (locals.next) { %><link rel="next" href="<%=locals.next.href%>"><% } %>
+<meta name="description" content="<%=locals.metaDescription%>">
+<meta name="keywords" content="<%=locals.keywords%>">
 <style>
 .past {color: var(--bs-secondary-color) !important}
 </style>
@@ -19,48 +19,48 @@
 <div class="col-md-10">
 <%- await include('partials/holidayDetailBreadcrumb.ejs') -%>
 
-<h2><%=locals.holidayQ%> <%=locals.year||''%> / <span lang="he" dir="rtl" class="text-nowrap"><%=locals.hebrew%> <% if (locals.year) { %><%=locals.upcomingHebrewYear%><% } %></span></h2>
-<% if (locals.year && locals.year <= 1178) { -%>
+<h2><%=locals.holidayQ%> <%=locals.yearText%> / <span lang="he" dir="rtl" class="text-nowrap"><%=locals.hebrew%> <% if (locals.headingHebrewYear) { %><%=locals.headingHebrewYear%><% } %></span></h2>
+<% if (locals.warnEarly) { -%>
 <%- await include('partials/warning-early.ejs') -%>
-<% } else if (locals.year && locals.year <= 1752) { -%>
+<% } else if (locals.warn1752) { -%>
 <%- await include('partials/warning-1752.ejs') -%>
 <% } -%>
 <h4 class="text-body-secondary"><%=locals.descrShort%>&nbsp;<%=locals.emoji%></h4>
 <p class="lead mt-3"><%=locals.holidayQ%> for Hebrew Year <%=locals.upcomingHebrewYear%> <%-locals.nextObservedHtml%>.
-<% if (locals.currentItem.parsha) { %>
- This corresponds to Parashat <%= locals.currentItem.parsha.join('-') %>.
+<% if (locals.currentParsha) { %>
+ This corresponds to Parashat <%= locals.currentParsha %>.
 <% } %>
 </p>
-<% if (locals.meta.photo) { -%>
+<% if (locals.photo) { -%>
 <div>
 <picture>
-<% if (locals.meta.photo.avif) { -%>
+<% if (locals.photo.avif) { -%>
 <source type="image/avif"
-srcset="/i/is/800/<%=locals.meta.photo.avif%> 800w, /i/is/640/<%=locals.meta.photo.avif%> 640w, /i/is/400/<%=locals.meta.photo.avif%> 400w"
+srcset="/i/is/800/<%=locals.photo.avif%> 800w, /i/is/640/<%=locals.photo.avif%> 640w, /i/is/400/<%=locals.photo.avif%> 400w"
 sizes="(min-width: 960px) 800px, (min-width: 768px) 640px, 400px">
 <% } -%>
-<img alt="<%=locals.meta.photo.caption||locals.holiday%>"
+<img alt="<%=locals.photo.alt%>"
 fetchpriority="high"
-src="/i/is/640/<%=locals.meta.photo.fn%>"
-width="<%=locals.meta.photo.dimensions[640].width%>"
-height="<%=locals.meta.photo.dimensions[640].height%>"
-srcset="/i/is/800/<%=locals.meta.photo.fn%> 800w, /i/is/640/<%=locals.meta.photo.fn%> 640w, /i/is/400/<%=locals.meta.photo.fn%> 400w"
+src="/i/is/640/<%=locals.photo.fn%>"
+width="<%=locals.photo.width%>"
+height="<%=locals.photo.height%>"
+srcset="/i/is/800/<%=locals.photo.fn%> 800w, /i/is/640/<%=locals.photo.fn%> 640w, /i/is/400/<%=locals.photo.fn%> 400w"
 sizes="(min-width: 960px) 800px, (min-width: 768px) 640px, 400px"
 class="img-fluid">
 </picture>
 </div>
 <% } -%>
-<p class="mt-3"><%-locals.descrLong%></p>
+<p class="mt-3"><%-locals.descrLongHtml%></p>
 <p><small class="d-print-none"><em>Read more from <a class="outbound"
-title="More about <%=locals.holiday%> from <%=locals.meta.about.name%>"
-href="<%=locals.meta.about.href%>"><%=locals.meta.about.name%></a>
-<% if (locals.meta.about.name !== 'Wikipedia' && typeof locals.meta.wikipedia?.href === 'string') { %>
+title="More about <%=locals.holiday%> from <%=locals.about.name%>"
+href="<%=locals.about.href%>"><%=locals.about.name%></a>
+<% if (locals.wikipediaAltHref) { %>
 or <a class="outbound" title="More about <%=locals.holiday%> from Wikipedia"
-href="<%=locals.meta.wikipedia.href%>">Wikipedia</a>
+href="<%=locals.wikipediaAltHref%>">Wikipedia</a>
 <% } // wikipedia %>
 </em></small></p>
 
-<% if (locals.holiday === 'Chanukah' && locals.chanukahItems !== null) { %>
+<% if (locals.chanukahItems) { %>
 <div class="table-responsive" id="chanukah-candles">
 <table class="table table-striped">
 <colgroup><col><col></colgroup>
@@ -68,21 +68,21 @@ href="<%=locals.meta.wikipedia.href%>">Wikipedia</a>
 <tr><th>Date</th><th>🕎 <span class="d-none d-sm-inline">Chanukah</span> Candles</th></tr>
 </thead>
 <tbody class="table-group-divider">
-<% for (let i = 0; i < locals.chanukahItems.length; i++) { const item = locals.chanukahItems[i]; %>
+<% for (const item of locals.chanukahItems) { %>
 <tr>
-<td><time datetime="<%=item.d.format('YYYY-MM-DD')%>"><%= item.d.format('dddd') %>, <%- item.monthDayHtml %><% if (i === 0 || item.d.year() !== locals.chanukahItems[0].d.year()) { %>, <%= item.d.year() %><% } %></time></td>
+<td><time datetime="<%=item.isoDate%>"><%= item.dow %>, <%- item.monthDayHtml %><% if (item.showYear) { %>, <%= item.year %><% } %></time></td>
 <%   if (item.day8) { %>
 <td>Chanukah: 8th day</td>
 <%   } else { %>
-<td><span class="d-inline d-sm-none"><%=item.digit%> 🕯️</span> <span class="d-none d-sm-inline">Light <%= item.candles %> candle<%= item.candles === 1 ? '' : 's' %></span> <%= item.when %></td>
+<td><span class="d-inline d-sm-none"><%=item.digit%> 🕯️</span> <span class="d-none d-sm-inline">Light <%= item.candles %> <%= item.candlesWord %></span> <%= item.when %></td>
 <%   } %>
 </tr>
 <% } %>
 </tbody>
 </table>
 </div><!-- #chanukah-candles -->
-<% } else if (locals.pesachSukkotItems !== null) { %>
-<p class="small"><%- await include('partials/israel-diaspora-note.ejs', {il: locals.il, href: locals.rpath + (locals.il ? '' : '?i=on'), subject: 'holiday schedule'}) -%></p>
+<% } else if (locals.pesachSukkotItems) { %>
+<p class="small"><%- await include('partials/israel-diaspora-note.ejs', {il: locals.il, href: locals.ilToggleHref, subject: 'holiday schedule'}) -%></p>
 <div class="table-responsive" id="shalosh-regalim">
 <table class="table table-striped">
 <colgroup><col><col></colgroup>
@@ -90,10 +90,10 @@ href="<%=locals.meta.wikipedia.href%>">Wikipedia</a>
 <tr><th>Date</th><th>Detail</th></tr>
 </thead>
 <tbody class="table-group-divider">
-<% for (let i = 0; i < locals.pesachSukkotItems.length; i++) { const item = locals.pesachSukkotItems[i]; %>
+<% for (const item of locals.pesachSukkotItems) { %>
 <tr>
-<td class="<%=item.yomtov ? 'fw-bold' : 'fw-normal'%>"><time datetime="<%=item.d.format('YYYY-MM-DD')%>"><%= item.d.format('dddd') %>, <%- item.monthDayHtml %><% if (i === 0) { %>, <%= item.d.year() %><% } %></time></td>
-<td class="<%=item.yomtov ? 'fw-bold' : 'fw-normal'%>"><%=item.desc.replaceAll("'", '’')%></td>
+<td class="<%=item.weightClass%>"><time datetime="<%=item.isoDate%>"><%= item.dow %>, <%- item.monthDayHtml %><% if (item.showYear) { %>, <%= item.year %><% } %></time></td>
+<td class="<%=item.weightClass%>"><%=item.desc%></td>
 </tr>
 <% } %>
 </tbody>
@@ -104,33 +104,33 @@ obligations and restrictions to Shabbat in the sense that normal “work”
 is forbidden.</p>
 <% } %>
 
-<h4 id="dates">Dates for <%=locals.holidayQ%><% if (locals.il && locals.isShaloshRegalim) { %> in Israel&nbsp;🇮🇱<%}%></h4>
+<h4 id="dates">Dates for <%=locals.holidayQ%><% if (locals.showIsraelFlag) { %> in Israel&nbsp;🇮🇱<%}%></h4>
 <div class="table-responsive">
 <table class="table table-striped">
 <colgroup><col><col><col><col></colgroup>
 <thead>
-<tr><th>Holiday</th><th>Starts</th><th>Ends<% if (locals.il && locals.isShaloshRegalim) { %> in Israel&nbsp;🇮🇱<%}%></th><th>Hebrew Date<% if (locals.occursOn[0].duration > 1) { %>s<% } %></th></tr>
+<tr><th>Holiday</th><th>Starts</th><th>Ends<% if (locals.showIsraelFlag) { %> in Israel&nbsp;🇮🇱<%}%></th><th>Hebrew Date<% if (locals.hebrewDatesPlural) { %>s<% } %></th></tr>
 </thead>
 <tbody class="table-group-divider">
-<% locals.occursOn.forEach((item) => { %>
+<% for (const item of locals.occursOn) { %>
 <tr>
-<td><a href="<%=item.href%>"><%=locals.holidayQ%> <%=item.d.year()%><% if (item.anchorDate.length === 8) {%> (<%=item.hd.getFullYear()%>)<%}%></a>
-<% if (item.parsha) { %><br><small>Parashat <%= item.parsha.join('-') %></small><% } %>
+<td><a href="<%=item.href%>"><%=locals.holidayQ%> <%=item.year%><% if (item.hebrewYear) {%> (<%=item.hebrewYear%>)<%}%></a>
+<% if (item.parsha) { %><br><small>Parashat <%= item.parsha %></small><% } %>
 </td>
-<td><time class="<%=item.ppf === 'current' ? 'text-burgundy' : item.ppf%>" datetime="<%=item.startIsoDate%>"><%- item.startDowHtml %>, <%- item.startMonDayHtml %></time></td>
-<td><time class="<%=item.ppf === 'current' ? 'text-burgundy' : item.ppf%>" datetime="<%=item.endIsoDate%>"><%- item.endDowHtml %>, <%- item.endMonDayHtml %></time></td>
+<td><time class="<%=item.timeClass%>" datetime="<%=item.startIsoDate%>"><%- item.startDowHtml %>, <%- item.startMonDayHtml %></time></td>
+<td><time class="<%=item.timeClass%>" datetime="<%=item.endIsoDate%>"><%- item.endDowHtml %>, <%- item.endMonDayHtml %></time></td>
 <td class="small <%=item.ppf%>"><%=item.hdRange%></td>
 </tr>
-<% }); %>
+<% } %>
 </tbody>
 </table>
 </div>
-<% if (locals.holiday !== 'Asara B\'Tevet') { %>
+<% if (locals.showYearForm) { %>
 <form method="GET" action="/holidays/<%=locals.holidayAnchor%>" target="_top" data-range-validate>
 <label for="gy">Look up the date of <%=locals.holiday%> in a past or future year</label>
 <div class="row gx-2 mb-3">
 <div class="col-auto mb-2">
-<input type="text" inputmode="numeric" class="form-control" required name="gy" id="gy" placeholder="1970" size="5" maxlength="4" pattern="\d*" min="1000" max="2999" enterkeyhint="go" title="Enter any Gregorian year 1000-2999" autocomplete="off" <%- locals.pmIgnore || '' %>>
+<input type="text" inputmode="numeric" class="form-control" required name="gy" id="gy" placeholder="1970" size="5" maxlength="4" pattern="\d*" min="1000" max="2999" enterkeyhint="go" title="Enter any Gregorian year 1000-2999" autocomplete="off" <%- locals.pmIgnoreHtml %>>
 </div><!-- .col -->
 <div class="col-auto mb-2">
 <button type="submit" class="btn btn-primary">Go</button>
@@ -157,16 +157,16 @@ data-ad-slot="5342180883"></ins>
 </script>
 </div><!-- .d-print-none -->
 
-<% if (locals.meta.reading !== undefined) { %>
+<% if (locals.readings) { %>
 <h3 id="reading" class="mt-4">Tanakh</h3>
 <% if (locals.isShaloshRegalim) { %>
-<p class="small"><%- await include('partials/israel-diaspora-note.ejs', {il: locals.il, href: locals.rpath + (locals.il ? '' : '?i=on'), subject: 'holiday schedule'}) -%></p>
+<p class="small"><%- await include('partials/israel-diaspora-note.ejs', {il: locals.il, href: locals.ilToggleHref, subject: 'holiday schedule'}) -%></p>
 <% } %>
-<% if (Object.keys(locals.meta.reading).length >= 3) { %>
+<% if (locals.showReadingNav) { %>
 <div class="d-print-none">
 <nav class="d-none d-lg-block">
 <ul class="pagination pagination-sm">
-<% for (const reading of Object.values(locals.meta.reading)) { -%>
+<% for (const reading of locals.readings) { -%>
 <li class="page-item"><a class="page-link" href="#reading-<%=reading.id%>"><%=reading.shortName%></a></li>
 <% } // ... for -%>
 </ul><!-- .pagination -->
@@ -174,34 +174,34 @@ data-ad-slot="5342180883"></ins>
 </div>
 <% } // meta.items %>
 
-<% for (const [item, reading] of Object.entries(locals.meta.reading)) { %>
-<% if (reading.d !== undefined) { %><div id="r-<%=reading.d.format('YYYY-MM-DD')%><%= item.endsWith(" (Mincha)") ? '-mincha':''%>"></div><% } -%>
-<h4 id="reading-<%=reading.id%>"><%=item.replaceAll("'", '’')%>
+<% for (const reading of locals.readings) { %>
+<% if (reading.anchorId) { %><div id="<%=reading.anchorId%>"></div><% } -%>
+<h4 id="reading-<%=reading.id%>"><%=reading.title%>
 <% if (reading.hebrew) { %> / <span lang="he" dir="rtl" class="text-nowrap"><%= reading.hebrew %></span><% } %>
 <% if (reading.note) { %><br><span class="text-burgundy small"><%=reading.note%></span><% } -%>
-<% if (reading.d !== undefined) { %><br><time class="text-body-secondary small" datetime="<%=reading.d.format('YYYY-MM-DD')%>"><%=reading.d.format('dddd')%>, <span class="text-nowrap"><%=reading.d.format('D MMMM YYYY')%></span> / <span class="text-nowrap"><%=reading.hd.toString().replaceAll("'", '’')%></span></time><% } %>
+<% if (reading.dateIso) { %><br><time class="text-body-secondary small" datetime="<%=reading.dateIso%>"><%=reading.dateDow%>, <span class="text-nowrap"><%=reading.dateLong%></span> / <span class="text-nowrap"><%=reading.dateHebrew%></span></time><% } %>
 </h4>
 <% if (reading.summary) { %>
 <p class="lead torah">Torah Portion:
-<% if (reading.parsha) { %>Parashat <%= reading.parsha.join('-') %> · <% } %>
+<% if (reading.parsha) { %>Parashat <%= reading.parsha %> · <% } %>
 <% if (reading.torahHtml) { %><%- reading.torahHtml %><% } else { -%>
 <% if (reading.torahHref) { %><a title="English translation from JPS Tanakh"
-href="<%=reading.torahHref%>"><% } %><%=reading.summary%><%- reading.torahHref ? '</a>' : '' %>
+href="<%=reading.torahHref%>"><%=reading.summary%></a><% } else { %><%=reading.summary%><% } %>
 <% } %></p>
 <% } // reading.summary %>
 <%- await include('partials/aliyot-loop.ejs', {aliyot: reading.fullkriyah}) -%>
 <% if (reading.haftaraHtml) { %>
-<p class="lead haftara">Haftarah<%=reading.sephardicHtml ? ' for Ashkenazim' : ''%><% if (reading?.reason?.haftara) { %><span class="text-success">*</span><% } %>:
+<p class="lead haftara">Haftarah<% if (reading.sephardicHtml) { %> for Ashkenazim<% } %><% if (reading.haftaraReason) { %><span class="text-success">*</span><% } %>:
 <%- reading.haftaraHtml %>
 <%- await include('partials/numverses.ejs', {v: reading.haftaraNumV}) -%>
-<% if (reading?.reason?.haftara) { %><br><span class="text-success ps-1 small">*<%= reading.reason.haftara %></span><% } %>
+<% if (reading.haftaraReason) { %><br><span class="text-success ps-1 small">*<%= reading.haftaraReason %></span><% } %>
 </p>
 <% } // reading.haftara %>
 <% if (reading.sephardicHtml) { %>
-<p class="lead haftara">Haftarah for Sephardim<% if (reading?.reason?.sephardic) { %><span class="text-success">*</span><% } %>:
+<p class="lead haftara">Haftarah for Sephardim<% if (reading.sephardicReason) { %><span class="text-success">*</span><% } %>:
 <%- reading.sephardicHtml %>
 <%- await include('partials/numverses.ejs', {v: reading.sephardicNumV}) -%>
-<% if (reading?.reason?.sephardic) { %><br><span class="text-success ps-1 small">*<%= reading.reason.sephardic %></span><% } %>
+<% if (reading.sephardicReason) { %><br><span class="text-success ps-1 small">*<%= reading.sephardicReason %></span><% } %>
 </p>
 <% } // reading.haftara %>
 <% if (reading.alt) { -%>
@@ -216,14 +216,14 @@ href="<%=reading.torahHref%>"><% } %><%=reading.summary%><%- reading.torahHref ?
 <% } // meta.reading %>
 <h3 id="ref" class="mt-4">References</h3>
 <dl>
-<% if (locals.currentItem.categories.length < 2 || locals.currentItem.categories[1] !== 'modern') { -%>
+<% if (locals.showStrassfeld) { -%>
 <dt><em><a rel="sponsored"
 href="https://www.amazon.com/o/ASIN/0062720082/hebcal-20">The
 Jewish Holidays: A Guide &amp; Commentary</a></em>
 <small class="text-body-secondary">(paid link)</small>
 <dd>Rabbi Michael Strassfeld
 <% } -%>
-<% if (locals.meta.reading !== undefined) { %>
+<% if (locals.readings) { %>
 <dt><em><a rel="sponsored"
 title="Tanakh: The Holy Scriptures, The New JPS Translation According to the Traditional Hebrew Text"
 href="https://www.amazon.com/o/ASIN/0827603665/hebcal-20">Tanakh:
@@ -234,29 +234,29 @@ The Holy Scriptures</a></em>
 href="https://www.sefaria.org/texts/Tanakh">Sefaria Tanakh</a></em>
 <dd>Sefaria.org
 <% } // meta.reading %>
-<% if (typeof locals.meta.wikipedia?.href === 'string') { %>
-<dt><a href="<%=locals.meta.wikipedia.href%>">“<%=locals.meta.wikipedia.title%>” in <em>Wikipedia: The Free Encyclopedia</em></a>
+<% if (locals.wikipedia) { %>
+<dt><a href="<%=locals.wikipedia.href%>">“<%=locals.wikipedia.title%>” in <em>Wikipedia: The Free Encyclopedia</em></a>
 <dd>Wikimedia Foundation Inc.
 <% } %>
 </dl>
 </div><!-- .col-md-10 -->
-<% if (locals.meta.books !== undefined) { %>
+<% if (locals.books) { %>
 <div class="col-md-2 mt-2">
 <h6 id="books">Books <small class="text-body-secondary">(paid links)</small></h6>
 <div class="row">
-<% locals.meta.books.forEach((book) => { %>
+<% for (const book of locals.books) { %>
 <div class="col">
 <div class="card mb-3" style="width: 8rem;">
 <a rel="sponsored" title="<%=book.text%>" href="https://www.amazon.com/o/ASIN/<%=book.ASIN%>/hebcal-20">
 <picture>
-<% if (typeof book.avif === 'object') { -%>
+<% if (book.avif) { -%>
 <source type="image/avif" srcset="/i/<%=book.ASIN%>.01.MZZZZZZZ.avif">
 <% } -%>
 <img alt="<%=book.text%>"
 src="/i/<%=book.ASIN%>.01.MZZZZZZZ.webp"
 class="img-fluid card-img-top"
-width="<%=book.dimensions?.width||104%>"
-height="<%=book.dimensions?.height||160%>"
+width="<%=book.width%>"
+height="<%=book.height%>"
 style="border:none">
 </picture>
 </a>
@@ -266,7 +266,7 @@ style="border:none">
 </div><!-- .card-body -->
 </div><!-- .card -->
 </div><!-- .col -->
-<% }); %>
+<% } %>
 <p class="text-body-secondary small">When you buy a book using a link on this page, we receive a commission.
 Thank you for supporting Hebcal.</p>
 </div><!-- .row -->
@@ -278,12 +278,12 @@ Thank you for supporting Hebcal.</p>
 <div class="row">
 <%- await include('partials/holidayDetailBreadcrumb.ejs') -%>
 </div>
-<% if (locals.prev !== undefined || locals.next !== undefined) { %>
+<% if (locals.hasPrevNext) { %>
 <div class="d-flex gx-2 mt-2 justify-content-between d-print-none">
-<% if (locals.prev !== undefined) { %><div><a rel="prev" class="btn btn-outline-secondary me-2" href="<%=locals.prev.href%>"><span aria-hidden="true">←&nbsp;</span><time datetime="<%=locals.prev.startIsoDate%>"><%-locals.prev.d.format('D[&nbsp;]MMMM')%></time> · <%=locals.prev.name.replaceAll("'", '’')%></a></div><% } %>
-<% if (locals.next !== undefined) { %><div><a rel="next" class="btn btn-outline-secondary ms-2" href="<%=locals.next.href%>"><%=locals.next.name.replaceAll("'", '’')%> · <time datetime="<%=locals.next.startIsoDate%>"><%-locals.next.d.format('D[&nbsp;]MMMM')%></time><span aria-hidden="true">&nbsp;→</span></a></div><% } %>
+<% if (locals.prev) { %><div><a rel="prev" class="btn btn-outline-secondary me-2" href="<%=locals.prev.href%>"><span aria-hidden="true">←&nbsp;</span><time datetime="<%=locals.prev.startIsoDate%>"><%-locals.prev.dateHtml%></time> · <%=locals.prev.name%></a></div><% } %>
+<% if (locals.next) { %><div><a rel="next" class="btn btn-outline-secondary ms-2" href="<%=locals.next.href%>"><%=locals.next.name%> · <time datetime="<%=locals.next.startIsoDate%>"><%-locals.next.dateHtml%></time><span aria-hidden="true">&nbsp;→</span></a></div><% } %>
 </div>
 <% } %>
-<% if (!locals.noindex && !locals.currentItem.d.isBefore(locals.today) && locals.jsonLD) { %><script type="application/ld+json"><%- locals.jsonForScript(locals.jsonLD) %></script><% } %>
+<% if (locals.structuredDataJson) { %><script type="application/ld+json"><%- locals.structuredDataJson %></script><% } %>
 <%- await include('partials/holidayBreadcrumbStructured.ejs') -%>
 <%- await include('partials/footer.ejs') _%>

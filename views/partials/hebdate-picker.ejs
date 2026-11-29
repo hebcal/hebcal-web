@@ -22,6 +22,6 @@
 <label for="hm<%=locals.suffix%>">Month</label>
 </div><!-- /hm<%=locals.suffix%> -->
 <div class="form-floating col-auto mb-2">
-<input type="text" inputmode="numeric" class="form-control" required name="hy<%=locals.suffix%>" placeholder="year" value="<%= locals.hy %>" size="4" maxlength="4" id="hy<%=locals.suffix%>" pattern="\d*" title="Enter a Hebrew year, for example 5786" autocomplete="off" <%- locals.pmIgnore || '' %>>
+<input type="text" inputmode="numeric" class="form-control" required name="hy<%=locals.suffix%>" placeholder="year" value="<%= locals.hy %>" size="4" maxlength="4" id="hy<%=locals.suffix%>" pattern="\d*" title="Enter a Hebrew year, for example 5786" autocomplete="off" <%- locals.pmIgnoreHtml %>>
 <label for="hy<%=locals.suffix%>">Year</label>
 </div><!-- /hy<%=locals.suffix%> -->

@@ -6,23 +6,23 @@
   "@type": "ListItem",
   "position": 1,
   "name": "Holidays",
-  "item": "https://www.hebcal.com/holidays/<%=locals.il?'?i=on':''%>"
+  "item": "<%=locals.breadcrumb.indexUrl%>"
  },{
-<% if (locals.year) { -%>
+<% if (locals.breadcrumb.yearHref) { -%>
   "@type": "ListItem",
   "position": 2,
-  "name": "<%=locals.upcomingHebrewYear%>",
-  "item": "https://www.hebcal.com/holidays/<%=locals.upcomingHebrewYear-3761%>-<%=locals.upcomingHebrewYear-3760%><%=locals.il?'?i=on':''%>"
+  "name": "<%=locals.breadcrumb.yearName%>",
+  "item": "<%=locals.breadcrumb.yearUrl%>"
  },{
   "@type": "ListItem",
   "position": 3,
-  "name": "<%-locals.holiday%>",
-  "item": "https://www.hebcal.com/holidays/<%=locals.holidayAnchor%>-<%=locals.year%><%= (locals.il && (locals.holiday === 'Shavuot' || locals.holiday === 'Pesach')) ? '?i=on' : '' %>"
+  "name": "<%-locals.breadcrumb.holidayJson%>",
+  "item": "<%=locals.breadcrumb.holidayUrl%>"
 <% } else { -%>
   "@type": "ListItem",
   "position": 2,
-  "name": "<%-locals.holiday%>",
-  "item": "https://www.hebcal.com/holidays/<%=locals.holidayAnchor%><%= (locals.il && (locals.holiday === 'Shavuot' || locals.holiday === 'Pesach')) ? '?i=on' : '' %>"
+  "name": "<%-locals.breadcrumb.holidayJson%>",
+  "item": "<%=locals.breadcrumb.holidayUrl%>"
 <% } -%>
  }]
 }

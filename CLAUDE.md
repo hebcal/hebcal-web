@@ -417,6 +417,37 @@ merged over `ctx.state`; `writeResp: false` returns the HTML without setting
 the body). See "Traps specific to www" under Performance Profiling for why it
 replaced `@koa/ejs` and the rules it depends on.
 
+**Logic-free templates (view models).** Templates are being moved, page by
+page, to a subset of EJS that maps one-to-one onto Go's `html/template`: print
+a field path, `if`/`else if`/`else` on a field (optionally negated), `for
+(const x of <path>)`, and `include()` with data that is only field paths and
+string literals. No method calls, operators, comparisons, ternaries, `||`
+defaults or declarations. Raw `<%-` output is allowed only for fields named
+`...Html` or `...Json` (already escaped at their source), which is why the
+shared state field is `pmIgnoreHtml`. Each converted page gets a function that
+builds its plain-JSON view model (holidayDetail: `makeHolidayDetailView()` in
+`holidayDetail.js`; no dayjs/HDate/Event objects, no `undefined`, and it takes
+`now` explicitly rather than reading the clock). The tooling is in
+`tools/viewmodel/`:
+- `lint-templates.js` is the linter. `test/templateLint.test.js` requires its
+  `STRICT_TEMPLATES` and every template missing from
+  `template-lint-baseline.json` (so every new one) to be clean, and no other
+  file may exceed its baseline count. After cleaning a template, add it to
+  `STRICT_TEMPLATES` and run `node tools/viewmodel/lint-templates.js
+  --update-baseline`.
+- `render-snapshot.js` renders a URL list in-process with a pinned clock and
+  normalized nonces, so you can `diff -r` the before/after output of a
+  conversion. Byte-identical is the bar. `holiday-urls.js` is the URL list
+  for the holiday pages (1,927 URLs).
+- `test/holidayDetailView.test.js` snapshots the view model as JSON
+  (`test/__snapshots__/holidayDetailView/*.json`, regenerate with `-u`). It
+  checks that the view round-trips through JSON unchanged and that it does not
+  depend on the system clock.
+
+Shared partials (`aliyot-loop.ejs`, `israel-diaspora-note.ejs`,
+`header`/`navbar`/`footer`) are not converted yet. `holidayDetail` still hands
+`aliyot-loop` the raw leyning aliyah objects.
+
 ### Critical CSS
 `views/partials/critical-*.css` is above-the-fold CSS inlined by `header.ejs`
 for pages that set `criticalCss` (converter, holiday year index, holiday

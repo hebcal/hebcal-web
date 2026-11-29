@@ -112,7 +112,7 @@ const isPast = locals.hy < todayHebYear;
 <label for="gm">Month</label>
 </div><!-- .col -->
 <div class="form-floating col-auto mb-2">
-<input type="text" inputmode="numeric" class="form-control" required name="gy" placeholder="year" value="<%= locals.gy %>" size="5" maxlength="5" id="gy" pattern="-?\d*" title="Enter a year; use a leading minus sign for years BCE" autocomplete="off" <%- locals.pmIgnore || '' %>>
+<input type="text" inputmode="numeric" class="form-control" required name="gy" placeholder="year" value="<%= locals.gy %>" size="5" maxlength="5" id="gy" pattern="-?\d*" title="Enter a year; use a leading minus sign for years BCE" autocomplete="off" <%- locals.pmIgnoreHtml %>>
 <label for="gy">Year</label>
 </div><!-- .col -->
 <div class="col-auto mb-2">

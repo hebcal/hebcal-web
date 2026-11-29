@@ -85,7 +85,7 @@ app.use(async function fixup0(ctx, next) {
     holidayFcAppHref,
     dailyLearningAppHref,
     mainCssHref,
-    pmIgnore,
+    pmIgnoreHtml: pmIgnore,
     footerDateFmt,
     // templates embed JSON inside <script> blocks; see common.js for why a
     // bare JSON.stringify() is not safe there

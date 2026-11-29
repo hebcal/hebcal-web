@@ -1,0 +1,490 @@
+{
+  "title": "Purim - Celebration of Jewish deliverance as told by Megilat Esther - Hebcal",
+  "canonicalUrl": "https://www.hebcal.com/holidays/purim",
+  "noindex": false,
+  "metaDescription": "Celebration of Jewish deliverance as told by Megilat Esther. It commemorates a time when the Jewish people living in Persia were saved from extermination. Purim begins at sundown on 22-Mar-2027 and ends at nightfall on 23-Mar-2027",
+  "keywords": "Poeriem,Pourim,Purim,Пурим,Пурім,פורים,פּוּרִים",
+  "holiday": "Purim",
+  "holidayQ": "Purim",
+  "holidayAnchor": "purim",
+  "il": false,
+  "isShaloshRegalim": false,
+  "breadcrumb": {
+    "indexHref": "/holidays/",
+    "indexUrl": "https://www.hebcal.com/holidays/",
+    "yearName": null,
+    "yearHref": null,
+    "yearUrl": null,
+    "categoryName": "Major holidays",
+    "categoryHref": "/holidays/#major-holidays",
+    "holidayJson": "Purim",
+    "holidayUrl": "https://www.hebcal.com/holidays/purim"
+  },
+  "yearText": "",
+  "headingHebrewYear": null,
+  "warnEarly": false,
+  "warn1752": false,
+  "hebrew": "פּוּרִים",
+  "descrShort": "Celebration of Jewish deliverance as told by Megilat Esther",
+  "emoji": "🎭️📜",
+  "upcomingHebrewYear": 5787,
+  "nextObservedHtml": "begins at sundown on <strong class=\"text-burgundy\"><time datetime=\"2027-03-22\">Monday, 22 March 2027</time></strong> and ends at nightfall on <strong class=\"text-burgundy\"><time datetime=\"2027-03-23\">Tuesday, 23 March 2027</time></strong>",
+  "currentParsha": null,
+  "photo": {
+    "fn": "177122920.webp",
+    "avif": null,
+    "alt": "Traditional hamantaschen cookies for the Jewish festival of Purim",
+    "width": 640,
+    "height": 428
+  },
+  "descrLongHtml": "Purim (Hebrew: <span lang=\"he\" dir=\"rtl\">פּוּרִים</span>, Pûrîm, “lots,” from the word <span lang=\"he\" dir=\"rtl\">פור</span> pur) is a Jewish holiday commemorating the deliverance of the Jewish people from the plot of Haman, an official of the Achaemenid Persian Empire, as recounted in the Book of Esther. Haman served as royal vizier to King Ahasuerus and sought to destroy the Jewish people; his plans were thwarted by Mordecai of the tribe of Benjamin and his adopted daughter, Queen Esther. The holiday is celebrated with public readings of the Book of Esther (Megillat Esther), exchanging gifts of food (mishloach manot), giving charity to the poor (matanot l’evyonim), and festive meals.",
+  "about": {
+    "name": "Judaism 101",
+    "href": "https://www.jewfaq.org/holiday9.htm"
+  },
+  "wikipediaAltHref": "https://en.wikipedia.org/wiki/Purim",
+  "chanukahItems": null,
+  "pesachSukkotItems": null,
+  "ilToggleHref": "/holidays/x?i=on",
+  "showIsraelFlag": false,
+  "hebrewDatesPlural": false,
+  "occursOn": [
+    {
+      "href": "purim-2024",
+      "year": 2024,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "past",
+      "timeClass": "past",
+      "startIsoDate": "2024-03-23",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Saturday</span><span class=\"d-inline d-md-none text-nowrap\">Sat</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">March 23</span><span class=\"d-inline d-md-none text-nowrap\">Mar 23</span>",
+      "endIsoDate": "2024-03-24",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Sunday</span><span class=\"d-inline d-lg-none text-nowrap\">Sun</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 24</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 24</span>",
+      "hdRange": "14 Adar II 5784"
+    },
+    {
+      "href": "purim-2025",
+      "year": 2025,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "past",
+      "timeClass": "past",
+      "startIsoDate": "2025-03-13",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Thursday</span><span class=\"d-inline d-md-none text-nowrap\">Thu</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">March 13</span><span class=\"d-inline d-md-none text-nowrap\">Mar 13</span>",
+      "endIsoDate": "2025-03-14",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Friday</span><span class=\"d-inline d-lg-none text-nowrap\">Fri</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 14</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 14</span>",
+      "hdRange": "14 Adar 5785"
+    },
+    {
+      "href": "purim-2026",
+      "year": 2026,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "past",
+      "timeClass": "past",
+      "startIsoDate": "2026-03-02",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Monday</span><span class=\"d-inline d-md-none text-nowrap\">Mon</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">March 2</span><span class=\"d-inline d-md-none text-nowrap\">Mar 2</span>",
+      "endIsoDate": "2026-03-03",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Tuesday</span><span class=\"d-inline d-lg-none text-nowrap\">Tue</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 3</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 3</span>",
+      "hdRange": "14 Adar 5786"
+    },
+    {
+      "href": "purim-2027",
+      "year": 2027,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "current",
+      "timeClass": "text-burgundy",
+      "startIsoDate": "2027-03-22",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Monday</span><span class=\"d-inline d-md-none text-nowrap\">Mon</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">March 22</span><span class=\"d-inline d-md-none text-nowrap\">Mar 22</span>",
+      "endIsoDate": "2027-03-23",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Tuesday</span><span class=\"d-inline d-lg-none text-nowrap\">Tue</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 23</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 23</span>",
+      "hdRange": "14 Adar II 5787"
+    },
+    {
+      "href": "purim-2028",
+      "year": 2028,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "future",
+      "timeClass": "future",
+      "startIsoDate": "2028-03-11",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Saturday</span><span class=\"d-inline d-md-none text-nowrap\">Sat</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">March 11</span><span class=\"d-inline d-md-none text-nowrap\">Mar 11</span>",
+      "endIsoDate": "2028-03-12",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Sunday</span><span class=\"d-inline d-lg-none text-nowrap\">Sun</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 12</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 12</span>",
+      "hdRange": "14 Adar 5788"
+    },
+    {
+      "href": "purim-2029",
+      "year": 2029,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "future",
+      "timeClass": "future",
+      "startIsoDate": "2029-02-28",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Wednesday</span><span class=\"d-inline d-md-none text-nowrap\">Wed</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">February 28</span><span class=\"d-inline d-md-none text-nowrap\">Feb 28</span>",
+      "endIsoDate": "2029-03-01",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Thursday</span><span class=\"d-inline d-lg-none text-nowrap\">Thu</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 1</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 1</span>",
+      "hdRange": "14 Adar 5789"
+    },
+    {
+      "href": "purim-2030",
+      "year": 2030,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "future",
+      "timeClass": "future",
+      "startIsoDate": "2030-03-18",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Monday</span><span class=\"d-inline d-md-none text-nowrap\">Mon</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">March 18</span><span class=\"d-inline d-md-none text-nowrap\">Mar 18</span>",
+      "endIsoDate": "2030-03-19",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Tuesday</span><span class=\"d-inline d-lg-none text-nowrap\">Tue</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 19</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 19</span>",
+      "hdRange": "14 Adar II 5790"
+    },
+    {
+      "href": "purim-2031",
+      "year": 2031,
+      "hebrewYear": null,
+      "parsha": null,
+      "ppf": "future",
+      "timeClass": "future",
+      "startIsoDate": "2031-03-08",
+      "startDowHtml": "<span class=\"d-none d-md-inline text-nowrap\">Saturday</span><span class=\"d-inline d-md-none text-nowrap\">Sat</span>",
+      "startMonDayHtml": "<span class=\"d-none d-md-inline text-nowrap\">March 8</span><span class=\"d-inline d-md-none text-nowrap\">Mar 8</span>",
+      "endIsoDate": "2031-03-09",
+      "endDowHtml": "<span class=\"d-none d-lg-inline text-nowrap\">Sunday</span><span class=\"d-inline d-lg-none text-nowrap\">Sun</span>",
+      "endMonDayHtml": "<span class=\"d-none d-xl-inline text-nowrap\">March 9</span><span class=\"d-inline d-xl-none text-nowrap\">Mar 9</span>",
+      "hdRange": "14 Adar 5791"
+    }
+  ],
+  "showYearForm": true,
+  "readings": [
+    {
+      "id": "erev-purim",
+      "shortName": "Erev Purim",
+      "title": "Erev Purim",
+      "anchorId": null,
+      "hebrew": "עֶרֶב פּוּרִים",
+      "note": null,
+      "dateIso": null,
+      "dateDow": null,
+      "dateLong": null,
+      "dateHebrew": null,
+      "summary": "Esther 1:1-10:3",
+      "parsha": null,
+      "torahHtml": null,
+      "torahHref": "https://www.sefaria.org/Esther.1.1-10.3?lang=bi",
+      "fullkriyah": null,
+      "haftaraHtml": null,
+      "haftaraNumV": null,
+      "haftaraReason": null,
+      "sephardicHtml": null,
+      "sephardicNumV": null,
+      "sephardicReason": null,
+      "alt": null,
+      "megillah": {
+        "1": {
+          "k": "Esther",
+          "b": "1:1",
+          "e": "1:22",
+          "v": 22,
+          "num": "1",
+          "verses": "Esther 1:1-22",
+          "href": "https://www.sefaria.org/Esther.1.1-22?lang=bi"
+        },
+        "2": {
+          "k": "Esther",
+          "b": "2:1",
+          "e": "2:23",
+          "v": 23,
+          "num": "2",
+          "verses": "Esther 2:1-23",
+          "href": "https://www.sefaria.org/Esther.2.1-23?lang=bi"
+        },
+        "3": {
+          "k": "Esther",
+          "b": "3:1",
+          "e": "3:15",
+          "v": 15,
+          "num": "3",
+          "verses": "Esther 3:1-15",
+          "href": "https://www.sefaria.org/Esther.3.1-15?lang=bi"
+        },
+        "4": {
+          "k": "Esther",
+          "b": "4:1",
+          "e": "4:17",
+          "v": 17,
+          "num": "4",
+          "verses": "Esther 4:1-17",
+          "href": "https://www.sefaria.org/Esther.4.1-17?lang=bi"
+        },
+        "5": {
+          "k": "Esther",
+          "b": "5:1",
+          "e": "5:14",
+          "v": 14,
+          "num": "5",
+          "verses": "Esther 5:1-14",
+          "href": "https://www.sefaria.org/Esther.5.1-14?lang=bi"
+        },
+        "6": {
+          "k": "Esther",
+          "b": "6:1",
+          "e": "6:14",
+          "v": 14,
+          "num": "6",
+          "verses": "Esther 6:1-14",
+          "href": "https://www.sefaria.org/Esther.6.1-14?lang=bi"
+        },
+        "7": {
+          "k": "Esther",
+          "b": "7:1",
+          "e": "7:10",
+          "v": 10,
+          "num": "7",
+          "verses": "Esther 7:1-10",
+          "href": "https://www.sefaria.org/Esther.7.1-10?lang=bi"
+        },
+        "8": {
+          "k": "Esther",
+          "b": "8:1",
+          "e": "8:17",
+          "v": 17,
+          "num": "8",
+          "verses": "Esther 8:1-17",
+          "href": "https://www.sefaria.org/Esther.8.1-17?lang=bi"
+        },
+        "9": {
+          "k": "Esther",
+          "b": "9:1",
+          "e": "9:32",
+          "v": 32,
+          "num": "9",
+          "verses": "Esther 9:1-32",
+          "href": "https://www.sefaria.org/Esther.9.1-32?lang=bi"
+        },
+        "10": {
+          "k": "Esther",
+          "b": "10:1",
+          "e": "10:3",
+          "v": 3,
+          "num": "10",
+          "verses": "Esther 10:1-3",
+          "href": "https://www.sefaria.org/Esther.10.1-3?lang=bi"
+        }
+      }
+    },
+    {
+      "id": "purim",
+      "shortName": "Purim",
+      "title": "Purim",
+      "anchorId": null,
+      "hebrew": "פּוּרִים",
+      "note": null,
+      "dateIso": null,
+      "dateDow": null,
+      "dateLong": null,
+      "dateHebrew": null,
+      "summary": "Exodus 17:8-16; Esther 1:1-10:3",
+      "parsha": null,
+      "torahHtml": "<a href=\"https://www.sefaria.org/Exodus.17.8-16?lang=bi&aliyot=0\">Exodus 17:8-16</a>; <a href=\"https://www.sefaria.org/Esther.1.1-10.3?lang=bi\">Esther 1:1-10:3</a>",
+      "torahHref": null,
+      "fullkriyah": {
+        "1": {
+          "p": 16,
+          "k": "Exodus",
+          "b": "17:8",
+          "e": "17:10",
+          "v": 3,
+          "num": "1",
+          "verses": "Exodus 17:8-10",
+          "href": "https://www.sefaria.org/Exodus.17.8-10?lang=bi&aliyot=0",
+          "tikkun": "https://tikkun.io/#/r/2-17-8"
+        },
+        "2": {
+          "p": 16,
+          "k": "Exodus",
+          "b": "17:11",
+          "e": "17:13",
+          "v": 3,
+          "num": "2",
+          "verses": "Exodus 17:11-13",
+          "href": "https://www.sefaria.org/Exodus.17.11-13?lang=bi&aliyot=0",
+          "tikkun": "https://tikkun.io/#/r/2-17-11"
+        },
+        "3": {
+          "p": 16,
+          "k": "Exodus",
+          "b": "17:14",
+          "e": "17:16",
+          "v": 3,
+          "num": "3",
+          "verses": "Exodus 17:14-16",
+          "href": "https://www.sefaria.org/Exodus.17.14-16?lang=bi&aliyot=0",
+          "tikkun": "https://tikkun.io/#/r/2-17-14"
+        }
+      },
+      "haftaraHtml": null,
+      "haftaraNumV": null,
+      "haftaraReason": null,
+      "sephardicHtml": null,
+      "sephardicNumV": null,
+      "sephardicReason": null,
+      "alt": null,
+      "megillah": {
+        "1": {
+          "k": "Esther",
+          "b": "1:1",
+          "e": "1:22",
+          "v": 22,
+          "num": "1",
+          "verses": "Esther 1:1-22",
+          "href": "https://www.sefaria.org/Esther.1.1-22?lang=bi"
+        },
+        "2": {
+          "k": "Esther",
+          "b": "2:1",
+          "e": "2:23",
+          "v": 23,
+          "num": "2",
+          "verses": "Esther 2:1-23",
+          "href": "https://www.sefaria.org/Esther.2.1-23?lang=bi"
+        },
+        "3": {
+          "k": "Esther",
+          "b": "3:1",
+          "e": "3:15",
+          "v": 15,
+          "num": "3",
+          "verses": "Esther 3:1-15",
+          "href": "https://www.sefaria.org/Esther.3.1-15?lang=bi"
+        },
+        "4": {
+          "k": "Esther",
+          "b": "4:1",
+          "e": "4:17",
+          "v": 17,
+          "num": "4",
+          "verses": "Esther 4:1-17",
+          "href": "https://www.sefaria.org/Esther.4.1-17?lang=bi"
+        },
+        "5": {
+          "k": "Esther",
+          "b": "5:1",
+          "e": "5:14",
+          "v": 14,
+          "num": "5",
+          "verses": "Esther 5:1-14",
+          "href": "https://www.sefaria.org/Esther.5.1-14?lang=bi"
+        },
+        "6": {
+          "k": "Esther",
+          "b": "6:1",
+          "e": "6:14",
+          "v": 14,
+          "num": "6",
+          "verses": "Esther 6:1-14",
+          "href": "https://www.sefaria.org/Esther.6.1-14?lang=bi"
+        },
+        "7": {
+          "k": "Esther",
+          "b": "7:1",
+          "e": "7:10",
+          "v": 10,
+          "num": "7",
+          "verses": "Esther 7:1-10",
+          "href": "https://www.sefaria.org/Esther.7.1-10?lang=bi"
+        },
+        "8": {
+          "k": "Esther",
+          "b": "8:1",
+          "e": "8:17",
+          "v": 17,
+          "num": "8",
+          "verses": "Esther 8:1-17",
+          "href": "https://www.sefaria.org/Esther.8.1-17?lang=bi"
+        },
+        "9": {
+          "k": "Esther",
+          "b": "9:1",
+          "e": "9:32",
+          "v": 32,
+          "num": "9",
+          "verses": "Esther 9:1-32",
+          "href": "https://www.sefaria.org/Esther.9.1-32?lang=bi"
+        },
+        "10": {
+          "k": "Esther",
+          "b": "10:1",
+          "e": "10:3",
+          "v": 3,
+          "num": "10",
+          "verses": "Esther 10:1-3",
+          "href": "https://www.sefaria.org/Esther.10.1-3?lang=bi"
+        }
+      }
+    }
+  ],
+  "showReadingNav": false,
+  "showStrassfeld": true,
+  "wikipedia": {
+    "href": "https://en.wikipedia.org/wiki/Purim",
+    "title": "Purim"
+  },
+  "books": [
+    {
+      "ASIN": "0827606990",
+      "text": "JPS Commentary on Esther",
+      "shortTitle": "JPS Commentary on Esther",
+      "author": "Adele Berlin",
+      "avif": false,
+      "width": 104,
+      "height": 160
+    },
+    {
+      "ASIN": "082760890X",
+      "text": "Five Megilloth and Jonah",
+      "shortTitle": "Five Megilloth and Jonah",
+      "author": "H. L. Ginsberg",
+      "avif": false,
+      "width": 104,
+      "height": 160
+    },
+    {
+      "ASIN": "0827607881",
+      "text": "Megillat Esther",
+      "shortTitle": "Megillat Esther",
+      "author": "J. T. Waldman",
+      "avif": false,
+      "width": 104,
+      "height": 160
+    },
+    {
+      "ASIN": "0823422232",
+      "text": "The Story of Esther: A Purim Tale",
+      "shortTitle": "The Story of Esther",
+      "author": "Eric A. Kimmel",
+      "avif": false,
+      "width": 104,
+      "height": 160
+    }
+  ],
+  "prev": null,
+  "next": null,
+  "hasPrevNext": false,
+  "structuredDataJson": "{\"@context\":\"https://schema.org\",\"@type\":\"Article\",\"headline\":\"Purim - Celebration of Jewish deliverance as told by Megilat Esther\",\"description\":\"Purim (Hebrew: פּוּרִים, Pûrîm, “lots,” from the word פור pur) is a Jewish holiday commemorating the deliverance of the Jewish people from the plot of Haman, an official of the Achaemenid Persian Empire, as recounted in the Book of Esther. Haman served as royal vizier to King Ahasuerus and sought to destroy the Jewish people; his plans were thwarted by Mordecai of the tribe of Benjamin and his adopted daughter, Queen Esther. The holiday is celebrated with public readings of the Book of Esther (Megillat Esther), exchanging gifts of food (mishloach manot), giving charity to the poor (matanot l’evyonim), and festive meals.\",\"image\":[\"https://www.hebcal.com/i/is/1x1/177122920.webp\",\"https://www.hebcal.com/i/is/4x3/177122920.webp\",\"https://www.hebcal.com/i/is/16x9/177122920.webp\"],\"author\":[{\"@type\":\"Organization\",\"name\":\"Hebcal\",\"url\":\"https://www.hebcal.com/\"}]}"
+}

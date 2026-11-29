@@ -2,12 +2,12 @@
 <div class="d-none d-sm-block">
 <nav>
 <ol class="breadcrumb">
-  <li class="breadcrumb-item"><a href="/holidays/<%=locals.il?'?i=on':''%>">Holidays</a></li>
-<% if (locals.year) { %>
-  <li class="breadcrumb-item"><a href="/holidays/<%=locals.upcomingHebrewYear-3761%>-<%=locals.upcomingHebrewYear-3760%><%=locals.il?'?i=on':''%>#<%=locals.categoryId%>"><%=locals.upcomingHebrewYear%></a></li>
+  <li class="breadcrumb-item"><a href="<%=locals.breadcrumb.indexHref%>">Holidays</a></li>
+<% if (locals.breadcrumb.yearHref) { %>
+  <li class="breadcrumb-item"><a href="<%=locals.breadcrumb.yearHref%>"><%=locals.breadcrumb.yearName%></a></li>
   <li class="breadcrumb-item active"><%=locals.holiday%></li>
 <% } else { %>
-  <li class="breadcrumb-item"><a href="/holidays/<%=locals.il?'?i=on':''%>#<%=locals.categoryId%>"><%=locals.categoryName%></a></li>
+  <li class="breadcrumb-item"><a href="<%=locals.breadcrumb.categoryHref%>"><%=locals.breadcrumb.categoryName%></a></li>
   <li class="breadcrumb-item active"><%=locals.holiday%></li>
 <% } %>
 </ol>
