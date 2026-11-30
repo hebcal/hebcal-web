@@ -38,7 +38,6 @@ import {parshaDetail} from './sedrot.js';
 import {shabbatApp} from './shabbat.js';
 import {shabbatBrowse} from './shabbat-browse.js';
 import {shabbatJsLink} from './shabbat-link.js';
-import {shortUrlRedir} from './shortUrlRedir.js';
 import {yahrzeitApp} from './yahrzeit.js';
 import {
   loginPage,
@@ -187,8 +186,8 @@ Sitemap: https://www.hebcal.com/home/sitemap.xml
       checkSlash(rpath, 10);
       return holidayApp(ctx);
     } else if (rpath.startsWith('/h/') || rpath.startsWith('/s/') || rpath.startsWith('/o/')) {
-      shortUrlRedir(ctx);
-      return;
+      // Short URL redirects now served exclusively by hebcal-api-go
+      ctx.throw(501, `Please use hebcal-api-go for ${rpath}`);
     } else if (rpath.startsWith('/email')) {
       if (rpath === '/email/open') {
         return emailOpen(ctx);

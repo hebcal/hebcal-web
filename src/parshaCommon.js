@@ -183,7 +183,6 @@ export function lookupParshaMeta(parshaName) {
   const portion = parsha.combined ? parsha.num1 : parsha.num;
   parsha.ids = {portion, book, chapter, verse};
   parsha.summaryHtml = makeSummaryHtml(parsha, 'en');
-  parsha.summaryHtmlHe = makeSummaryHtml(parsha, 'he');
   parshaMetaCache.set(parshaName, parsha);
   return parsha;
 }
@@ -281,29 +280,4 @@ export function sefariaAliyahHref(aliyah, sefAliyot) {
   const suffix = bookId[aliyah.k] ? `&aliyot=${sefAliyot ? 1 : 0}` : '';
   const book = aliyah.k.replaceAll(' ', '_');
   return `https://www.sefaria.org/${book}.${beginStr}${endStr}?lang=bi${suffix}`;
-}
-
-/**
- * Returns the Sefaria prose summary for a Parsha Hashavua event, or
- * `undefined` for any other event or a parsha we have no summary for.
- *
- * Hebrew locales (with or without nikud) get Sefaria's Hebrew prose, falling
- * back to the English summary if we don't have a Hebrew one.
- * @param {Event} ev
- * @param {string} [locale]
- * @return {string|undefined}
- */
-export function getParshaSummary(ev, locale) {
-  if (!ev.hasFlag('PARSHA_HASHAVUA')) {
-    return undefined;
-  }
-  const parshaName = ev.getDesc().substring(9);
-  const meta = lookupParshaMeta(parshaName);
-  if (Locale.isHebrewLocale(locale)) {
-    const he = meta.summaryHtmlHe?.html;
-    if (he) {
-      return he;
-    }
-  }
-  return meta.summaryHtml?.html;
 }

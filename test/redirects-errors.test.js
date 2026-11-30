@@ -81,27 +81,9 @@ describe('Error Handling', () => {
   });
 });
 
-describe('Short URL Redirects', () => {
-  it('should handle /h/ short URL prefix', async () => {
-    const response = await request(server)
-        .get('/h/foo')
-        .redirects(0);
-    expect(response.status).toBe(302);
-    expect(response.type).toContain('html');
-  });
-
-  it('should handle /s/ short URL prefix', async () => {
-    const response = await request(server)
-        .get('/s/5785/17')
-        .redirects(0);
-    expect(response.status).toBe(302);
-    expect(response.headers.location).toBe('https://www.hebcal.com/sedrot/yitro-20250215?utm_source=redir&utm_medium=redir');
-  });
-
-  it('should handle /o/ short URL prefix', async () => {
-    const response = await request(server)
-        .get('/o/5783/4')
-        .redirects(0);
-    expect(response.status).toBe(302);
+describe('Short URL Redirects (served by hebcal-api-go)', () => {
+  it.each(['/h/foo', '/s/5785/17', '/o/5783/4'])('should return 501 for %s', async (path) => {
+    const response = await request(server).get(path).redirects(0);
+    expect(response.status).toBe(501);
   });
 });
