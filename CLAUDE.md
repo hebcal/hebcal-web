@@ -85,7 +85,14 @@ Each feature is typically one or a few files handling routing, business logic, a
   to this one, but the handler stays here so the CSV export can be exercised in
   local testing.
 - **Holidays**: `holidayApp.js`, `getHolidayMeta.js`
-- **Shabbat/Zmanim**: `shabbat.js`. Zmanim (`src/zmanim.js`) was removed from
+- **Shabbat/Zmanim**: `shabbat.js`, which renders only the HTML page now:
+  `/shabbat?cfg=json`, the RSS feed (`cfg=r`) and the embeddable widgets
+  (`cfg=i` iframe, `cfg=i2` HTML fragment, `cfg=j` `document.write` script)
+  return 501 here and are served by hebcal-api-go (the removed
+  `shabbat-iframe.ejs` and `shabbat-js.ejs` templates went with them).
+  `views/partials/shabbat-items.ejs` stays: the page uses it too. The `/link`
+  page's live preview fetches `/shabbat?cfg=i2` by a relative URL, so in dev it
+  shows hebcal-web's 501 unless a proxy sends it to hebcal-api-go. Zmanim (`src/zmanim.js`) was removed from
   www.hebcal.com — `/zmanim` and `/geo` on **app-www** now return 501 (see
   `router.js`) and are served by hebcal-api-go, as are the zmanim iCalendar
   feeds on download.hebcal.com (`/zmanim`, `/zmanim2`, `/sunrs`). Their

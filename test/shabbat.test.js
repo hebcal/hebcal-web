@@ -10,17 +10,13 @@ import {makeServer} from './testServer.js';
 const server = makeServer(app);
 
 describe('Shabbat Routes', () => {
-  it('should handle semicolon-separated query parameters', async () => {
-    const response = await request(server)
-        .get('/shabbat/?geo=city;city=Toronto;m=42;cfg=j;tgt=_top');
-    expect(response.status).toBe(200);
-    expect(response.type).toContain('javascript');
-    // Verify the response contains Toronto-specific event data
-    expect(response.text).toContain('Toronto');
-    // The cfg=j parameter should produce JavaScript output with document.write calls
-    expect(response.text).toContain('document.write');
-    // Verify it contains Shabbat-related events (candle lighting, havdalah, etc.)
-    expect(response.text).toMatch(/Candle lighting|Havdalah/);
+  it.each([
+    '/shabbat/?geo=city;city=Toronto;m=42;cfg=j;tgt=_top',
+    '/shabbat?M=on&cfg=i&geonameid=3448439&lg=h',
+    '/shabbat?M=on&cfg=i2&geonameid=281184&lg=s&tgt=_top',
+  ])('answers 501 for the widgets served by hebcal-api-go: %s', async (url) => {
+    const response = await request(server).get(url);
+    expect(response.status).toBe(501);
   });
 
   it.each([

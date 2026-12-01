@@ -5,7 +5,6 @@ import {makeHebcalOptions, makeHebrewCalendar} from './calendar.js';
 import {
   httpRedirect,
   shortenUrl,
-  utmSourceFromRef,
 } from './common.js';
 import {getLocationFromGeoIp} from './location.js';
 import {CACHE_CONTROL_7DAYS} from './cacheControl.js';
@@ -23,7 +22,7 @@ import {getTodayDate, getDefaultYear, getDefaultHebrewYear,
 import '@hebcal/locales';
 import dayjs from 'dayjs';
 import {countryNames, getEventCategories, shouldRenderBrief, makeAnchor,
-  appendIsraelAndTracking} from '@hebcal/rest-api';
+} from '@hebcal/rest-api';
 import utc from 'dayjs/plugin/utc.js';
 import timezone from 'dayjs/plugin/timezone.js';
 import './dayjs-locales.js';
@@ -36,7 +35,7 @@ const BASE_URL = 'https://www.hebcal.com/shabbat';
 
 export async function shabbatApp(ctx) {
   const cfg = ctx.request.query.cfg;
-  if (cfg === 'json' || cfg === 'r') {
+  if (cfg === 'json' || cfg === 'r' || cfg === 'i' || cfg === 'i2' || cfg === 'j') {
     // served exclusively by hebcal-api-go
     ctx.throw(501, `Please use hebcal-api-go for /shabbat?cfg=${cfg}`);
   }
@@ -64,32 +63,13 @@ export async function shabbatApp(ctx) {
       return;
     }
   }
-  const utmSource = utmSourceFromRef(ctx) || 'shabbat1c';
-  makeItems(ctx, options, q, utmSource);
-  const location = options.location;
-  const campaign = makeAnchor(location.getShortName());
-  const selfUrl = `${BASE_URL}?${ctx.state.geoUrlArgs}`;
-  ctx.state.q = q;
-  ctx.state.poweredByUrl = appendIsraelAndTracking(selfUrl,
-      options.il, utmSource, 'js-' + q.cfg, 's1c-' + campaign);
-  if (q.cfg === 'i') {
-    return ctx.render('shabbat-iframe', {Locale});
-  } else if (q.cfg === 'i2') {
-    return ctx.render('shabbat-js', {Locale});
-  } else if (q.cfg === 'j') {
-    const html = await ctx.render('shabbat-js', {Locale, writeResp: false});
-    ctx.type = 'text/javascript';
-    ctx.body = html.split('\n').map((line) => {
-      return 'document.write("' + line.replaceAll('"', '\\"') + '");\n';
-    }).join('');
-  } else {
-    const p = makePropsForFullHtml(ctx);
-    if (q.set !== 'off') {
-      possiblySetCookie(ctx, q);
-    }
-    p.Locale = Locale;
-    return ctx.render('shabbat', p);
+  makeItems(ctx, options, q);
+  const p = makePropsForFullHtml(ctx);
+  if (q.set !== 'off') {
+    possiblySetCookie(ctx, q);
   }
+  p.Locale = Locale;
+  return ctx.render('shabbat', p);
 }
 
 async function geoIpRedirect(ctx) {
@@ -157,7 +137,7 @@ function compactLocationName(location) {
   return GeoDb.geonameCityDescr(city, null, country);
 }
 
-function makeItems(ctx, options, q, utmSource) {
+function makeItems(ctx, options, q) {
   const events = makeHebrewCalendar(ctx, options);
   if (events.length === 0) {
     ctx.throw(400, 'Bad request: no events');
@@ -166,7 +146,7 @@ function makeItems(ctx, options, q, utmSource) {
   const location = options.location;
   const locale = options.locale || 'en';
   const lang = localeMap[locale] || 'en';
-  const items = events.map((ev) => eventToItem(ev, options, lang, q.cfg, utmSource));
+  const items = events.map((ev) => eventToItem(ev, options, lang, q.cfg));
   const titlePrefix = Locale.gettext('Shabbat Times for', locale) + ' ' + compactLocationName(location);
   const title = titlePrefix + ' - Hebcal';
   const fridayDate = events[0].getDate();
@@ -199,9 +179,7 @@ function makeOptions(ctx) {
   if (empty(q0.M) && empty(q0.m) && empty(q0.td)) {
     q0.M = 'on';
   }
-  const cfg = q0.cfg;
-  const isApi = (cfg === 'i' || cfg === 'r' || cfg === 'j' || cfg === 'i2');
-  const q = isApi ? q0 : processCookieAndQuery(ctx.cookies.get('C'), {}, q0);
+  const q = processCookieAndQuery(ctx.cookies.get('C'), {}, q0);
   cleanQuery(q);
   delete q.d;
   delete q.D;
@@ -209,12 +187,7 @@ function makeOptions(ctx) {
   try {
     options = makeHebcalOptions(ctx.db, q);
   } catch (err) {
-    const status = err.status || 400;
-    if (isApi) {
-      ctx.throw(status, err);
-    } else {
-      ctx.status = status;
-    }
+    ctx.status = err.status || 400;
     ctx.state.message = err.message;
   }
   const location = options.location || ctx.db.lookupLegacyCity('New York');
@@ -374,10 +347,9 @@ function makeJsonLDevent(item, location, subj, url) {
  * @param {import('@hebcal/core').CalOptions} options
  * @param {string} lang
  * @param {string} cfg
- * @param {string} utmSource
  * @return {Object}
  */
-function eventToItem(ev, options, lang, cfg, utmSource) {
+function eventToItem(ev, options, lang, cfg) {
   const desc = ev.getDesc();
   const hd = ev.getDate();
   const d = dayjs(hd.greg());
@@ -404,20 +376,14 @@ function eventToItem(ev, options, lang, cfg, utmSource) {
   }
   const url = ev.url();
   if (url) {
-    if (cfg === 'i' || cfg === 'j' || cfg === 'i2') {
-      const location = options.location;
-      const campaign = makeAnchor(location.getShortName());
-      obj.url = appendIsraelAndTracking(url, options.il, utmSource, 'js-' + cfg, 's1c-' + campaign);
-    } else {
-      let u = url;
-      if (options.il && !url.includes('?')) {
-        u += '?i=on';
-      }
-      if (empty(cfg)) {
-        u = shortenUrl(u);
-      }
-      obj.url = u;
+    let u = url;
+    if (options.il && !url.includes('?')) {
+      u += '?i=on';
     }
+    if (empty(cfg)) {
+      u = shortenUrl(u);
+    }
+    obj.url = u;
   }
   return obj;
 }
