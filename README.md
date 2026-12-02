@@ -61,3 +61,10 @@ The tooling (`critical` + Playwright/Chromium) is intentionally not in
 
 Review the diff of `views/partials/critical-*.css` before committing. The next
 plain `npm install` prunes `critical` and `playwright` again.
+
+## Developer documentation
+
+`CLAUDE.md` has the essentials (commands, layout, cross-cutting rules), and
+`docs/` has the details per area: architecture and route map, what moved to
+hebcal-api-go, login, download links, daily learning, frontend, year ranges,
+testing and performance.
