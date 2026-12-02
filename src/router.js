@@ -13,7 +13,7 @@ import {
 import {langNames} from './lang.js';
 import {dailyLearningConfig} from './urlArgs.js';
 import {geoAutoComplete} from './complete.js';
-import {hebrewDateConverter, dateConverterCsv} from './converter.js';
+import {hebrewDateConverter} from './converter.js';
 import {apiDocs} from './apiDocs.js';
 import {
   OPENAPI_PATH,
@@ -161,7 +161,8 @@ Sitemap: https://www.hebcal.com/home/sitemap.xml
     } else if (rpath.startsWith('/fridge')) {
       return fridgeIndex(ctx);
     } else if (rpath.startsWith('/converter/csv')) {
-      return dateConverterCsv(ctx);
+      // Served exclusively by hebcal-api-go (Varnish routes it there)
+      ctx.throw(501, `Please use hebcal-api-go for ${rpath}`);
     } else if (rpath.startsWith('/converter')) {
       return hebrewDateConverter(ctx);
     } else if (rpath.startsWith('/shabbat/browse')) {

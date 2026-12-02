@@ -37,9 +37,8 @@ though `complete.js` still answers it here for dev.
 
 ## Kept here on purpose
 
-- `/converter` HTML page, and `/converter/csv` (`dateConverterCsv`): Varnish
-  routes the CSV to hebcal-api-go, but the handler stays so it can be exercised
-  locally.
+- `/converter` HTML page. (`/converter/csv` is hebcal-api-go's: Varnish routes
+  it there and this app answers 501.)
 - `/hebcal`: only the HTML form and results page. `client-fullcalendar.js` is
   the browser bundle; its `cfg=fc` JSON feed is hebcal-api-go's.
 - `/shabbat`: HTML page only. `views/partials/shabbat-items.ejs` stays (the page

@@ -38,8 +38,8 @@ export function acceptsPost(rpath) {
   if (POST_EXACT.has(rpath)) {
     return true;
   }
-  if (rpath.startsWith('/converter') && !rpath.startsWith('/converter/csv')) {
-    return true; // router.js dispatches every /converter* path except /csv
+  if (rpath.startsWith('/converter')) {
+    return true; // router.js dispatches every /converter* path
   }
   for (const {prefix, except} of POST_PREFIXES) {
     if (rpath.startsWith(prefix) && !except?.includes(rpath)) {

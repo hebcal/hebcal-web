@@ -13,7 +13,6 @@ import {makeGregDate, getBeforeAfterSunsetForLocation,
 import {empty} from './empty.js';
 import {getLeyningOnDate} from '@hebcal/leyning';
 import {pad4} from '@hebcal/hdate';
-import {makeAnchor} from '@hebcal/rest-api';
 import './dayjs-locales.js';
 import {gematriyaDate} from './gematriyaDate.js';
 
@@ -494,28 +493,4 @@ function g2h(dt, gs, noCache) {
     hdate = hdate.next();
   }
   return {type: 'g2h', dt, hdate, gs, noCache};
-}
-
-/**
- * @param {import('koa').Context} ctx
- */
-export function dateConverterCsv(ctx) {
-  const p = parseConverterQuery(ctx);
-  if (!p.noCache && ctx.request.querystring.length !== 0) {
-    ctx.set('Cache-Control', CACHE_CONTROL_7DAYS);
-  }
-  if (checkFreshETag(ctx, ctx.request.query, p)) {
-    return;
-  }
-  const hdate = p.hdate;
-  const arr = makeFutureYearsHeb(hdate, 75, 'en');
-  let csv = 'Gregorian Date,Hebrew Date\r\n';
-  for (const item of arr) {
-    const isoDate = dateToISOString(item.d.toDate());
-    csv += isoDate + ',' + item.hd.toString() + '\r\n';
-  }
-  const suffix = hdate.getDate() + '-' + makeAnchor(hdate.getMonthName());
-  ctx.response.attachment(`hdate-${suffix}.csv`);
-  ctx.response.type = 'text/x-csv; charset=utf-8';
-  ctx.body = csv;
 }

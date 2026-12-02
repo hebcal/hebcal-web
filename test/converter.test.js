@@ -28,30 +28,16 @@ describe('Converter Routes', () => {
 });
 
 describe('Converter CSV Route', () => {
-  it('should handle /converter/csv with params', async () => {
+  // /converter/csv is served exclusively by hebcal-api-go.
+  it('should return 501 for GET /converter/csv', async () => {
     const response = await request(server)
         .get('/converter/csv?hd=4&hm=Tevet&hy=5786&h2g=1');
-    expect(response.status).toBe(200);
-    expect(response.type).toContain('csv');
-  });
-
-  it('should reject POST /converter/csv with 405', async () => {
-    const response = await request(server)
-        .post('/converter/csv');
-    expect(response.status).toBe(405);
-    expect(response.type).toContain('html');
-  });
-
-  // Date-range conversion (start/end, ndays) moved to hebcal-api-go: 501, not 500.
-  it('should return 501 (not 500) for /converter/csv with a date range', async () => {
-    const response = await request(server)
-        .get('/converter/csv?start=2024-01-01&end=2024-01-05');
     expect(response.status).toBe(501);
   });
 
-  it('should return 501 (not 500) for /converter/csv with ndays', async () => {
+  it('should return 501 for POST /converter/csv', async () => {
     const response = await request(server)
-        .get('/converter/csv?h2g=1&ndays=2');
+        .post('/converter/csv');
     expect(response.status).toBe(501);
   });
 });

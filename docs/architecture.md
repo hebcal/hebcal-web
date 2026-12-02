@@ -40,7 +40,7 @@ load-bearing; read the comments in the file before moving anything):
 | Path | Module |
 |---|---|
 | `/` | `homepage.js` (Markdown on `Accept: text/markdown`) |
-| `/converter` | `converter.js` (HTML single date); `/converter/csv` -> `dateConverterCsv` (prod: Varnish sends it to hebcal-api-go) |
+| `/converter` | `converter.js` (HTML single date); `/converter/csv` answers 501 (Varnish sends it to hebcal-api-go) |
 | `/hebcal` | `hebcal.js` (form `v=0`, results via `hebcalResults.js`; events from `calendar.js`) |
 | `/shabbat` | `shabbat.js`; `/shabbat/browse/*` -> `shabbat-browse.js` |
 | `/holidays/*` | `holidayApp.js` -> `holidayIndex.js`, `holidayYearIndex.js`, `holidayDetail.js` (`holidayMeta.js`, `getHolidayMeta.js`, `holidays.json`) |
