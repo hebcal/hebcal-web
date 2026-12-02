@@ -525,6 +525,24 @@ policy. **If you change a range here, update the VCL guard and this table.**
 
 ## Testing Notes
 
+**Whenever you are asked to test something (unit tests, a browser/UI check, a
+dev-server run), ALWAYS set up the tiny test databases first -- never skip
+verification or report "this checkout has no geonames database".** The recipe
+takes seconds and needs no network beyond `npm install`:
+```bash
+npm install
+node_modules/.bin/make-test-dbs        # or: npx -y --package=@hebcal/geo-sqlite make-test-dbs
+touch hebcal-dot-com.ini
+npm run build
+```
+This gives a small `geonames.sqlite3` (~65 real cities) and `zips.sqlite3` (zip
+90210), all gitignored. For a browser check, start `PORT=8080 node
+src/app-www.js` and drive it with the pre-installed Playwright
+(`require('playwright')`, `chromium.launch()`). `/complete`, `/zmanim` and the
+other hebcal-api-go routes answer 501 here, so intercept them with
+`page.route()` and answer from the test DB (it is a `node:sqlite` database, so
+`new DatabaseSync(path, {readOnly: true})` can query it directly).
+
 Before first test run, create test SQLite databases:
 ```bash
 node_modules/@hebcal/geo-sqlite/bin/make-test-dbs
