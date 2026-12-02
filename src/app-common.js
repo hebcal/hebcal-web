@@ -14,8 +14,8 @@ import promClient from 'prom-client';
 
 // Collect Node.js default metrics (event-loop lag percentiles, the
 // nodejs_gc_duration_seconds histogram, heap usage, etc.) into the default
-// registry. Done once at module load: this module is cached, and in production
-// www and download run as separate processes so each gets its own collector.
+// registry. Done once at module load: this module is cached, and each process
+// (one per host in production) gets its own collector.
 promClient.collectDefaultMetrics();
 
 /**

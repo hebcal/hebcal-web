@@ -15,7 +15,7 @@ export async function parshaMultiYearIndex(ctx) {
   const hyear0 = Number.parseInt(q?.year, 10);
   const hyear = hyear0 || getDefaultHebrewYear(hd);
   if (yearIsOutsideNarrowHebRange(hyear)) {
-    ctx.throw(410, 'Hebrew year must be in range 5513-6060');
+    ctx.throw(410, 'Hebrew year must be in range 5513-6260');
   }
   ctx.set('Cache-Control', CACHE_CONTROL_30DAYS);
   if (checkFreshETag(ctx, q, {hyear})) {

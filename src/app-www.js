@@ -41,13 +41,10 @@ useBackendHostname(app);
 // for /shabbat/browse and /login, whose P99 lands between 250ms and 1s even
 // though under 0.03% of all requests do. 1s and 10s are kept so a stall still
 // lands in a finite bucket and P99 stays computable.
-// /hebcal?cfg=json gets its own label: its median is ~3ms against ~21ms for
-// the HTML results, and blending the two hid each one's latency.
 useObservability(app, {
   routeSegments: new Set([
     '/', 'converter', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
     'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'login',
-    'hebcal?cfg=json',
   ]),
   latencyBuckets: [0.001, 0.0025, 0.005, 0.01, 0.015, 0.02, 0.025,
     0.03, 0.05, 0.075, 0.1, 0.15, 0.25, 0.5, 1, 10],

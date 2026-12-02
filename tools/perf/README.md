@@ -48,7 +48,7 @@ attributing cost to a phase. Use both.
 
 These routes are ETag-cached, so byte-identical output is the bar.
 
-`capture.js` hashes text responses (e.g. `/hebcal?cfg=ics`) with
+`capture.js` hashes text responses (e.g. `/holidays/2026-2027`) with
 `DTSTAMP`/`LAST-MODIFIED` normalized. It takes `<urls-file> <limit> <out.json>`.
 Capture before and after,
 then diff the JSON. Sanity-check the method first by capturing twice against

@@ -18,7 +18,7 @@ export async function parshaYearApp(ctx) {
   const todayHebYear = new HDate().getFullYear();
   const hyear = Number.parseInt(base, 10) || todayHebYear;
   if (yearIsOutsideNarrowHebRange(hyear)) {
-    ctx.throw(410, 'Hebrew year must be in range 5513-6060');
+    ctx.throw(410, 'Hebrew year must be in range 5513-6260');
   }
   const q = ctx.request.query;
   ctx.set('Cache-Control', CACHE_CONTROL_30DAYS);
