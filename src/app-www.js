@@ -317,6 +317,19 @@ app.use(async function handleStatic404(ctx, next) {
   }
 });
 
+// koa-send sets Last-Modified on static files but never compares it with the
+// request's If-Modified-Since (or If-None-Match), so every conditional GET was
+// answered with a full 200. Turn a fresh 2xx into a 304 here; replacing the
+// body destroys the file stream koa-send opened. ctx.fresh is false for
+// methods other than GET/HEAD.
+app.use(async function conditionalStatic(ctx, next) {
+  await next();
+  if (ctx.fresh) {
+    ctx.status = 304;
+    ctx.body = null;
+  }
+});
+
 app.use(serve(DOCUMENT_ROOT, {defer: false, maxage: 604800000}));
 
 // Export app for testing

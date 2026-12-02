@@ -88,6 +88,43 @@ describe('Static File Serving', () => {
   });
 });
 
+describe('Static file 304 Not Modified (Last-Modified / If-Modified-Since)', () => {
+  const path = '/i/sprite13.svg';
+
+  it('answers 304 when If-Modified-Since equals Last-Modified', async () => {
+    const first = await request(server).get(path);
+    expect(first.status).toBe(200);
+    const lm = first.headers['last-modified'];
+    expect(lm).toBeDefined();
+    const res = await request(server).get(path).set('If-Modified-Since', lm);
+    expect(res.status).toBe(304);
+    expect(res.text ?? '').toBe('');
+    expect(res.headers['cache-control']).toMatch(/immutable/);
+  });
+
+  it('answers 304 when If-Modified-Since is later than Last-Modified', async () => {
+    const first = await request(server).get(path);
+    const later = new Date(Date.parse(first.headers['last-modified']) + 10000).toUTCString();
+    const res = await request(server).get(path).set('If-Modified-Since', later);
+    expect(res.status).toBe(304);
+  });
+
+  it('answers 200 when If-Modified-Since is earlier than Last-Modified', async () => {
+    const first = await request(server).get(path);
+    const earlier = new Date(Date.parse(first.headers['last-modified']) - 10000).toUTCString();
+    const res = await request(server).get(path).set('If-Modified-Since', earlier);
+    expect(res.status).toBe(200);
+    expect(res.type).toMatch(/svg/);
+  });
+
+  it('answers 304 to HEAD too', async () => {
+    const first = await request(server).get(path);
+    const res = await request(server).head(path)
+        .set('If-Modified-Since', first.headers['last-modified']);
+    expect(res.status).toBe(304);
+  });
+});
+
 describe('Security.txt', () => {
   it('should return 200 for /.well-known/security.txt', async () => {
     const response = await request(server)
