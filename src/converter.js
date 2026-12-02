@@ -87,12 +87,11 @@ export async function hebrewDateConverter(ctx) {
   if (!p.noCache && ctx.method === 'GET' && ctx.request.querystring.length !== 0) {
     ctx.set('Cache-Control', CACHE_CONTROL_7DAYS);
   }
-  p.h2gURL = h2gURL;
-  p.currentYear = now.getFullYear();
   if (!p.message) {
     makePrevNext(p);
     makeFutureYears(ctx, p);
   }
+  addViewProperties(p, now);
   hebrewFontPreload(ctx);
   return ctx.render('converter', p);
 }
@@ -114,6 +113,92 @@ function h2gURL(hdate, il) {
   };
 }
 
+// Gregorian years for which /holidays and /converter/csv are available
+const MIN_LINKED_GREG_YEAR = 1752;
+const MAX_LINKED_GREG_YEAR = 2499;
+
+const GREG_MONTH_ABBREVS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * Precomputes every derived value converter.ejs needs, so the template is
+ * limited to plain interpolation, simple `if` on a value, and loops over
+ * arrays of plain objects (no method calls, arithmetic or string munging).
+ * @param {Object} p properties from makeProperties(), mutated in place
+ * @param {Date} now
+ */
+function addViewProperties(p, now) {
+  const gy = p.gy;
+  const hasMessage = Boolean(p.message);
+  p.pageTitle = 'Hebrew Date Converter - ' + p.gdateStr +
+    (p.gs ? ' after sunset' : '') + ' / ' + p.hdateStr;
+  p.robotsNofollow = gy <= 1752 || gy > now.getFullYear() + 100;
+  p.isHebrewLocale = p.locale === 'he';
+  p.showWarningEarly = !hasMessage && gy <= 1178;
+  p.showWarning1752 = !hasMessage && gy > 1178 && gy <= 1752;
+  p.gregMonthOptions = GREG_MONTH_ABBREVS.map((abbrev, idx) => {
+    const month = idx + 1;
+    return {
+      value: month,
+      label: String(month).padStart(2, '0') + '-' + abbrev,
+      selected: month === p.gm,
+    };
+  });
+  // "Hebrew year 5784 is a leap year (note month: Adar I)"
+  if (p.hmStr.startsWith('Adar')) {
+    const isPast = p.hy < new HDate(now).getFullYear();
+    p.leapYearNote = (isPast ? 'was' : 'is') + ' ' +
+      (p.hleap ? '' : 'not ') + 'a leap year';
+  }
+  p.hdateTitle = p.hdate.render(p.locale, false);
+  const linkable = gy >= MIN_LINKED_GREG_YEAR && gy <= MAX_LINKED_GREG_YEAR;
+  if (linkable) {
+    const hy = p.hy;
+    p.holidaysHref = `/holidays/${hy - 3761}-${hy - 3760}` + (p.il ? '?i=on' : '');
+  }
+  const hasFutureHeb = p.futureYearsHeb?.length > 0;
+  if (hasFutureHeb && linkable) {
+    p.csvHref = h2gURL(p.hdate, false).url.replace('/converter', '/converter/csv');
+  }
+  // 30 Cheshvan, 30 Kislev and 30 Adar I don't occur every year
+  const hm = p.hm;
+  const isVariable30 = p.hd === 30 &&
+    (hm === months.CHESHVAN || hm === months.KISLEV || (p.hleap && hm === months.ADAR_I));
+  if (hasFutureHeb && isVariable30) {
+    p.yahrzeitHref = `/yahrzeit?y1=${gy}&m1=${p.gm}&d1=${p.gd}&s1=${p.gs ? 'on' : 'off'}`;
+  }
+  p.showFutureYears = !hasMessage;
+  if (p.futureYearsGreg?.length > 0) {
+    p.futureGregTitle = p.d.format('D MMMM');
+  }
+}
+
+/**
+ * @param {number} year Gregorian year, possibly <= 0
+ * @return {string} e.g. `0070` or `101 B.C.E.`
+ */
+function formatGregYear(year) {
+  return year > 0 ? pad4(year) : pad4(-(year - 1)) + ' B.C.E.';
+}
+
+/**
+ * One row of a future-years table, ready for display
+ * @param {HDate} hdate
+ * @param {Date} dt
+ * @param {string} locale
+ * @param {boolean} il
+ * @return {any}
+ */
+function makeFutureYearItem(hdate, dt, locale, il) {
+  const d = dayjs(dt).locale(locale);
+  return {
+    isoDate: dateToISOString(dt),
+    gregDate: d.format('ddd, D MMM') + ' ' + formatGregYear(d.year()),
+    href: h2gURL(hdate, il).url,
+    hebDate: hdate.toString().replaceAll('\'', '’'),
+  };
+}
+
 function makePrevNext(p) {
   const isEpoch = p.hy === 1 && p.hd === 1 && p.hm === months.TISHREI;
   if (!isEpoch) {
@@ -129,10 +214,8 @@ function makeFutureYears(ctx, p) {
     return;
   }
   const locale = ctx.state.locale;
-  const arr = makeFutureYearsHeb(p.hdate, 25, locale);
-  p.futureYearsHeb = arr;
-  const arr2 = makeFutureYearsGreg(p.d, locale);
-  p.futureYearsGreg = arr2;
+  p.futureYearsHeb = makeFutureYearsHeb(p.hdate, 25, locale, p.il);
+  p.futureYearsGreg = makeFutureYearsGreg(p.d, locale, p.il);
 }
 
 /**
@@ -149,9 +232,10 @@ function dateToISOString(dt) {
  * @private
  * @param {dayjs.Dayjs} d
  * @param {string} locale
+ * @param {boolean} il
  * @return {any[]}
  */
-function makeFutureYearsGreg(d, locale) {
+function makeFutureYearsGreg(d, locale, il) {
   const arr2 = [];
   const gy = d.year();
   const gm = d.month() + 1;
@@ -164,9 +248,7 @@ function makeFutureYearsGreg(d, locale) {
     const gd = gm === 2 && gd0 === 29 && !greg.isLeapYear(gyear) ? 28 : gd0;
     try {
       const dt = makeGregDate(gyear, gm, gd);
-      const hdate = new HDate(dt);
-      const d = dayjs(dt).locale(locale);
-      arr2.push({hd: hdate, d: d, isoDate: dateToISOString(dt)});
+      arr2.push(makeFutureYearItem(new HDate(dt), dt, locale, il));
     } catch {
       // ignore error from makeGregDate
     }
@@ -179,9 +261,10 @@ function makeFutureYearsGreg(d, locale) {
  * @param {HDate} orig
  * @param {number} numYears
  * @param {string} locale
+ * @param {boolean} il
  * @return {any[]}
  */
-function makeFutureYearsHeb(orig, numYears, locale) {
+function makeFutureYearsHeb(orig, numYears, locale, il) {
   const hy = orig.getFullYear();
   const month = orig.getMonth();
   const day = orig.getDate();
@@ -200,9 +283,7 @@ function makeFutureYearsHeb(orig, numYears, locale) {
       isAdar30 && isNonLeap ? months.NISAN : month;
     const hd = isAdar30 && isNonLeap ? 1 : day;
     const hdate = new HDate(hd, hm, hyear);
-    const dt = hdate.greg();
-    const d = dayjs(dt).locale(locale);
-    arr.push({hd: hdate, d: d, isoDate: dateToISOString(dt)});
+    arr.push(makeFutureYearItem(hdate, hdate.greg(), locale, il));
   }
   return arr;
 }
@@ -239,9 +320,9 @@ function makeProperties(ctx, props) {
   const dt = props.dt;
   const d = dayjs(dt).locale(locale);
   const gy = dt.getFullYear();
-  const gyStr = gy > 0 ? pad4(gy) : pad4(-(gy-1)) + ' B.C.E.';
+  const gyStr = formatGregYear(gy);
   const dateStr = d.format('ddd, D MMMM ') + gyStr;
-  const afterSunset = props.gs ? ' ' + Locale.gettext('after sunset', locale) : '';
+  const afterSunset = props.gs ? Locale.gettext('after sunset', locale) : '';
   const hdate = props.hdate;
   const hdateStr = hdate.render(lg);
   const il = Boolean(query.i === 'on');
@@ -258,6 +339,8 @@ function makeProperties(ctx, props) {
   const canonical = greg2heb ?
     `gd=${gd}&gm=${gm}&gy=${gy}${gsStr}${ilStr}&g2h=1` :
     `hd=${hd}&hm=${hmStr}&hy=${hy}${ilStr}&h2g=1`;
+  const firstDate = greg2heb ? dateStr : hdateStr;
+  const firstSuffix = greg2heb ? afterSunset : '';
   return {
     message: props.message,
     noCache: Boolean(props.noCache),
@@ -266,7 +349,10 @@ function makeProperties(ctx, props) {
     hdateStr,
     gdateStr: d.format('MMMM D, ') + gyStr,
     canonical,
-    first: greg2heb ? dateStr + afterSunset : hdateStr,
+    // the page body styles firstSuffix ("after sunset") separately
+    first: firstSuffix ? firstDate + ' ' + firstSuffix : firstDate,
+    firstDate,
+    firstSuffix,
     second: greg2heb ? hdateStr : dateStr,
     hebrew: gematriyaDate(hdate),
     hebrewNoNikkud: Locale.hebrewStripNikkud(hdate.renderGematriya()),
@@ -284,7 +370,6 @@ function makeProperties(ctx, props) {
     il,
     locale,
     lg,
-    todayHd: new HDate(),
   };
 }
 
