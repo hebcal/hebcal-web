@@ -6,6 +6,8 @@ import {DEFAULT_CANDLE_MINS, geonameIdDefaultCandleMins} from './candleMins.js';
 const MIN_QUERY_LENGTH = 2;
 const MAX_ITEMS = 10;
 const LOADING_CLASS = 'typeahead-loading';
+// A fetch still running after this long is "slow" and gets a visible message
+const SLOW_FETCH_MS = 250;
 
 function el(tag, text) {
   const elem = document.createElement(tag);
@@ -56,7 +58,15 @@ const hebcalClient = {
     // Only the newest request may update the list or clear the spinner;
     // starting a new one aborts the previous.
     let controller = null;
+    let slowTimer = null;
+    function clearSlowTimer() {
+      if (slowTimer !== null) {
+        clearTimeout(slowTimer);
+        slowTimer = null;
+      }
+    }
     function abortFetch() {
+      clearSlowTimer();
       if (controller) {
         controller.abort();
         controller = null;
@@ -75,6 +85,13 @@ const hebcalClient = {
       }
       const ctl = controller = new AbortController();
       cityTypeaheadEl.classList.add(LOADING_CLASS);
+      // The spinner is subtle, so if the request is slow also show a message
+      // (as the list's empty message) until the results arrive
+      slowTimer = setTimeout(() => {
+        slowTimer = null;
+        settings.emptyMsg = `Searching for “${text}” ...`;
+        update([]);
+      }, SLOW_FETCH_MS);
       const url = '/complete?q=' + encodeURIComponent(text);
       fetch(url, {credentials: 'omit', mode: 'cors', signal: ctl.signal})
           .then((response) => {
@@ -101,6 +118,7 @@ const hebcalClient = {
           })
           .finally(() => {
             if (controller === ctl) {
+              clearSlowTimer();
               controller = null;
               cityTypeaheadEl.classList.remove(LOADING_CLASS);
             }
