@@ -46,10 +46,12 @@ message Download {
   oneof start_oneof {
     string start_str = 35;
     int64 start = 43;
+    uint32 start_rd = 77;
   }
   oneof end_oneof {
     string end_str = 36;
     int64 end = 44;
+    uint32 end_rd = 78;
   }
   bool yomKippurKatan = 37;
   reserved 38;

@@ -52,7 +52,7 @@ if (goog.DEBUG && !COMPILED) {
  * @private {!Array<!Array<number>>}
  * @const
  */
-proto.Download.oneofGroups_ = [[32,41],[33,42],[35,43],[36,44]];
+proto.Download.oneofGroups_ = [[32,41],[33,42],[35,43,77],[36,44,78]];
 
 /**
  * @enum {number}
@@ -92,7 +92,8 @@ proto.Download.prototype.getLongOneofCase = function() {
 proto.Download.StartOneofCase = {
   START_ONEOF_NOT_SET: 0,
   START_STR: 35,
-  START: 43
+  START: 43,
+  START_RD: 77
 };
 
 /**
@@ -108,7 +109,8 @@ proto.Download.prototype.getStartOneofCase = function() {
 proto.Download.EndOneofCase = {
   END_ONEOF_NOT_SET: 0,
   END_STR: 36,
-  END: 44
+  END: 44,
+  END_RD: 78
 };
 
 /**
@@ -185,8 +187,10 @@ longitude: (f = jspb.Message.getOptionalFloatingPointField(msg, 42)) == null ? u
 tzid: jspb.Message.getFieldWithDefault(msg, 34, ""),
 startStr: (f = jspb.Message.getField(msg, 35)) == null ? undefined : f,
 start: (f = jspb.Message.getField(msg, 43)) == null ? undefined : f,
+startRd: (f = jspb.Message.getField(msg, 77)) == null ? undefined : f,
 endStr: (f = jspb.Message.getField(msg, 36)) == null ? undefined : f,
 end: (f = jspb.Message.getField(msg, 44)) == null ? undefined : f,
+endRd: (f = jspb.Message.getField(msg, 78)) == null ? undefined : f,
 yomkippurkatan: jspb.Message.getBooleanFieldWithDefault(msg, 37, false),
 hour12: jspb.Message.getFieldWithDefault(msg, 39, 0),
 cityname: jspb.Message.getFieldWithDefault(msg, 40, ""),
@@ -402,6 +406,10 @@ proto.Download.deserializeBinaryFromReader = function(msg, reader) {
       var value = /** @type {number} */ (reader.readInt64());
       msg.setStart(value);
       break;
+    case 77:
+      var value = /** @type {number} */ (reader.readUint32());
+      msg.setStartRd(value);
+      break;
     case 36:
       var value = /** @type {string} */ (reader.readStringRequireUtf8());
       msg.setEndStr(value);
@@ -409,6 +417,10 @@ proto.Download.deserializeBinaryFromReader = function(msg, reader) {
     case 44:
       var value = /** @type {number} */ (reader.readInt64());
       msg.setEnd(value);
+      break;
+    case 78:
+      var value = /** @type {number} */ (reader.readUint32());
+      msg.setEndRd(value);
       break;
     case 37:
       var value = /** @type {boolean} */ (reader.readBool());
@@ -831,6 +843,13 @@ proto.Download.serializeBinaryToWriter = function(message, writer) {
       f
     );
   }
+  f = /** @type {number} */ (jspb.Message.getField(message, 77));
+  if (f != null) {
+    writer.writeUint32(
+      77,
+      f
+    );
+  }
   f = /** @type {string} */ (jspb.Message.getField(message, 36));
   if (f != null) {
     writer.writeString(
@@ -842,6 +861,13 @@ proto.Download.serializeBinaryToWriter = function(message, writer) {
   if (f != null) {
     writer.writeInt64(
       44,
+      f
+    );
+  }
+  f = /** @type {number} */ (jspb.Message.getField(message, 78));
+  if (f != null) {
+    writer.writeUint32(
+      78,
       f
     );
   }
@@ -1886,6 +1912,42 @@ proto.Download.prototype.hasStart = function() {
 
 
 /**
+ * optional uint32 start_rd = 77;
+ * @return {number}
+ */
+proto.Download.prototype.getStartRd = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 77, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.Download} returns this
+ */
+proto.Download.prototype.setStartRd = function(value) {
+  return jspb.Message.setOneofField(this, 77, proto.Download.oneofGroups_[2], value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.Download} returns this
+ */
+proto.Download.prototype.clearStartRd = function() {
+  return jspb.Message.setOneofField(this, 77, proto.Download.oneofGroups_[2], undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.Download.prototype.hasStartRd = function() {
+  return jspb.Message.getField(this, 77) != null;
+};
+
+
+/**
  * optional string end_str = 36;
  * @return {string}
  */
@@ -1954,6 +2016,42 @@ proto.Download.prototype.clearEnd = function() {
  */
 proto.Download.prototype.hasEnd = function() {
   return jspb.Message.getField(this, 44) != null;
+};
+
+
+/**
+ * optional uint32 end_rd = 78;
+ * @return {number}
+ */
+proto.Download.prototype.getEndRd = function() {
+  return /** @type {number} */ (jspb.Message.getFieldWithDefault(this, 78, 0));
+};
+
+
+/**
+ * @param {number} value
+ * @return {!proto.Download} returns this
+ */
+proto.Download.prototype.setEndRd = function(value) {
+  return jspb.Message.setOneofField(this, 78, proto.Download.oneofGroups_[3], value);
+};
+
+
+/**
+ * Clears the field making it undefined.
+ * @return {!proto.Download} returns this
+ */
+proto.Download.prototype.clearEndRd = function() {
+  return jspb.Message.setOneofField(this, 78, proto.Download.oneofGroups_[3], undefined);
+};
+
+
+/**
+ * Returns whether this field is set.
+ * @return {boolean}
+ */
+proto.Download.prototype.hasEndRd = function() {
+  return jspb.Message.getField(this, 78) != null;
 };
 
 

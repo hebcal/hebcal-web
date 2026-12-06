@@ -110,6 +110,32 @@ describe('td protobuf round-trip', () => {
   });
 });
 
+describe('start/end date range protobuf round-trip', () => {
+  it('encodes start and end as R.D. day numbers', () => {
+    const query = {v: '1', maj: 'on', M: 'on', start: '2026-01-01', end: '2026-03-31'};
+    const href = downloadHref2(query, 'test.ics');
+    // hebcal-api-go's querylog_test.go decodes this same token to
+    // start=2026-01-01&end=2026-03-31.
+    expect(href).toContain('/v4/CAFAAegEoZIt8AT6ki0/');
+    const encoded = href.match(/\/v4\/([^/]+)\//)[1]
+        .replaceAll('-', '+')
+        .replaceAll('_', '/');
+    const result = deserializeDownload(encoded);
+    expect(result.start).toBe('2026-01-01');
+    expect(result.end).toBe('2026-03-31');
+  });
+
+  it('keeps pre-1752 dates proleptic Gregorian', () => {
+    const query = {v: '1', maj: 'on', start: '1700-03-01', end: '1700-03-31'};
+    const encoded = downloadHref2(query, 'test.ics').match(/\/v4\/([^/]+)\//)[1]
+        .replaceAll('-', '+')
+        .replaceAll('_', '/');
+    const result = deserializeDownload(encoded);
+    expect(result.start).toBe('1700-03-01');
+    expect(result.end).toBe('1700-03-31');
+  });
+});
+
 describe('fast start/end protobuf round-trip', () => {
   const base = {
     v: '1',

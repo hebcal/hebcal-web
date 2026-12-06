@@ -1,3 +1,4 @@
+import {abs2greg, isoDateString} from '@hebcal/hdate';
 import DownloadProtoBuf from '../src/download_pb.cjs';
 import {dailyLearningConfig, protocNameToMethodSuffix} from '../src/urlArgs.js';
 
@@ -100,6 +101,8 @@ export function deserializeDownload(data) {
   q.tzid = msg.getTzid() || undefined;
   if (msg.hasStartStr()) {
     q.start = msg.getStartStr();
+  } else if (msg.hasStartRd()) {
+    q.start = isoDateString(abs2greg(msg.getStartRd()));
   } else {
     const secs = msg.getStart();
     if (secs !== 0) {
@@ -108,6 +111,8 @@ export function deserializeDownload(data) {
   }
   if (msg.hasEndStr()) {
     q.end = msg.getEndStr();
+  } else if (msg.hasEndRd()) {
+    q.end = isoDateString(abs2greg(msg.getEndRd()));
   } else {
     const secs = msg.getEnd();
     if (secs !== 0) {

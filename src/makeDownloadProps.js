@@ -1,4 +1,4 @@
-import {HDate} from '@hebcal/core';
+import {HDate, greg2abs} from '@hebcal/hdate';
 import {getDownloadFilename, makeAnchor} from '@hebcal/rest-api';
 import {basename} from 'node:path';
 import createError from 'http-errors';
@@ -45,6 +45,19 @@ function getInt(str) {
  */
 function on(str) {
   return str === 'on' || str === '1';
+}
+
+/**
+ * Converts a YYYY-MM-DD string to an R.D. day number for a uint32 field.
+ * @param {string} str
+ * @return {number}
+ */
+function isoDateToRD(str) {
+  const abs = greg2abs(isoDateStringToDate(str));
+  if (abs < 1 || abs > INT32_MAX) {
+    throw createError(400, `Date out of range: ${str}`);
+  }
+  return abs;
 }
 
 /**
@@ -142,15 +155,13 @@ export function downloadHref2(query, filename, override={}) {
     if (month !== null) msg.setMonth(month);
   }
 
+  // start/end travel as proleptic Gregorian R.D. day numbers, the most
+  // compact of the three encodings download.proto accepts.
   if (!empty(q.start)) {
-    const dt = isoDateStringToDate(q.start);
-    const secs = Math.trunc(dt.getTime() / 1000);
-    msg.setStart(secs);
+    msg.setStartRd(isoDateToRD(q.start));
   }
   if (!empty(q.end)) {
-    const dt = isoDateStringToDate(q.end);
-    const secs = Math.trunc(dt.getTime() / 1000);
-    msg.setEnd(secs);
+    msg.setEndRd(isoDateToRD(q.end));
   }
 
   if (q.geo === 'pos') {
