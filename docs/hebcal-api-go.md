@@ -25,7 +25,7 @@ www still **links** there, so these stay here: `makeDownloadProps.js` (encodes
 | Request | Where the 501 is |
 |---|---|
 | `/hebcal?cfg=json\|fc\|e\|e2\|csv\|ics\|rss` | `goOutputTypes` in `hebcal.js` |
-| `/converter?cfg=xml\|json`; date ranges (`start`/`end`, `h2g&ndays`) | `converter.js` |
+| `/converter?cfg=xml\|json` (other non-`html` `cfg` values, and date ranges `start`/`end`, `h2g&ndays` without `cfg=json`, answer 400 here) | `converter.js` |
 | `/shabbat?cfg=json\|r\|i\|i2\|j` (JSON, RSS, iframe/fragment/`document.write` widgets) | `shabbat.js` |
 | `/zmanim`, `/geo`, `/shabbat/fridge.cgi` | `router.js` |
 | `/h/`, `/s/`, `/o/` short URLs | `router.js` |

@@ -25,8 +25,9 @@ function isset(val) {
 }
 
 // Date-range conversion (start/end and h2g&ndays, the old cfg=json batch mode)
-// is served exclusively by hebcal-api-go now; this app returns 501 for it.
-const RANGE_NOT_SUPPORTED = 'Please use hebcal-api-go for date range conversion';
+// is served exclusively by hebcal-api-go now, and only as cfg=json. Varnish
+// routes cfg=json|xml there, so the HTML page answers 400 for a range.
+const RANGE_NOT_SUPPORTED = 'Date range conversion is only available with cfg=json';
 
 /**
  * @param {import('koa').Context} ctx
@@ -38,9 +39,14 @@ export async function hebrewDateConverter(ctx) {
   }
   const q = ctx.request.query;
   // The ?cfg=xml and ?cfg=json variants are now served exclusively by
-  // hebcal-api-go; this app only renders the HTML converter page.
+  // hebcal-api-go; this app only renders the HTML converter page. cfg=html is
+  // the same as no cfg; any other value is a client error (often a scanner),
+  // not a 501 that would page someone.
   if (q.cfg === 'json' || q.cfg === 'xml') {
     ctx.throw(501, `Please use hebcal-api-go for ${ctx.request.path}?cfg=${q.cfg}`);
+  }
+  if (!empty(q.cfg) && q.cfg !== 'html') {
+    ctx.throw(400, 'Invalid cfg parameter');
   }
   // Resolve lg through lgToLocale before rendering anything, the way
   // makeHebcalOptions() does for /shabbat and /hebcal. Everything downstream
@@ -515,7 +521,7 @@ function makeOmer(hdate) {
 function parseConverterQuery(ctx) {
   const query = ctx.request.query;
   if (!empty(query.start) && !empty(query.end)) {
-    ctx.throw(501, RANGE_NOT_SUPPORTED);
+    ctx.throw(400, RANGE_NOT_SUPPORTED);
   }
   if (isset(query.h2g) && query.strict === '1') {
     for (const param of ['hy', 'hm', 'hd']) {
@@ -529,9 +535,9 @@ function parseConverterQuery(ctx) {
       return g2h(ctx.state.now, false, true);
     }
     // ndays produced a date range (old cfg=json batch mode); reject before
-    // validating hy/hm/hd so the 501 wins over a "missing param" 400.
+    // validating hy/hm/hd so this message wins over a "missing param" 400.
     if (!empty(query.ndays)) {
-      ctx.throw(501, RANGE_NOT_SUPPORTED);
+      ctx.throw(400, RANGE_NOT_SUPPORTED);
     }
     // this will throw if the params are invalid
     const hdate = makeHebDate(query.hy, query.hm, query.hd);

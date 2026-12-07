@@ -57,6 +57,27 @@ describe('Converter Routes', () => {
         .get('/converter/?cfg=xml&gy=2025&gm=12&gd=24&g2h=1');
     expect(response.status).toBe(501);
   });
+
+  it('should treat cfg=html like no cfg', async () => {
+    const response = await request(server)
+        .get('/converter?cfg=html&gy=2025&gm=12&gd=24&g2h=1');
+    expect(response.status).toBe(200);
+    expect(response.type).toBe('text/html');
+  });
+
+  it('should return 400 for any other cfg value', async () => {
+    for (const cfg of ['converter', "json'%20AND%202*3*8=6*8%20AND%20'b5c6'='b5c6", 'HttP://bxss.me/t/xss.html%3F%2500', 'JSON']) {
+      const response = await request(server)
+          .get(`/converter?cfg=${cfg}&gy=2025&gm=12&gd=24&g2h=1`);
+      expect(response.status).toBe(400);
+    }
+  });
+
+  it('should return 400 for a strict date range without cfg=json', async () => {
+    const response = await request(server)
+        .get('/converter?start=2022-09-21&end=2022-09-26&strict=1');
+    expect(response.status).toBe(400);
+  });
 });
 
 describe('Converter CSV Route', () => {
