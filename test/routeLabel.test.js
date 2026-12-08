@@ -9,6 +9,8 @@ const www = new Set([
 describe('routeLabel', () => {
   it('uses the first segment for known routes', () => {
     expect(routeLabel('/', www)).toBe('/');
+    expect(routeLabel('//', www)).toBe('/');
+    expect(routeLabel('///?a=b', www)).toBe('/');
     expect(routeLabel('/shabbat', www)).toBe('/shabbat');
     expect(routeLabel('/shabbat/fridge.cgi', www)).toBe('/shabbat');
     expect(routeLabel('/ical/foo.ics', www)).toBe('/ical');

@@ -119,7 +119,9 @@ export function routeLabel(url, segments) {
  * @return {string}
  */
 function routeLabelForPath(path, segments) {
-  if (path === '/') {
+  // "/", "//", "///"... all label as the homepage. Without this, "//" slips
+  // through the two-segment lookup below with seg2 === "/" and becomes "//".
+  if (/^\/+$/.test(path)) {
     return segments.has('/') ? '/' : 'other';
   }
   const end = path.indexOf('/', 1);
