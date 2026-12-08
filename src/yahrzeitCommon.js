@@ -124,7 +124,21 @@ export async function getYahrzeitDetailsFromDb(ctx, id) {
       .catch((err) => {
         ctx.logger.warn(err);
       });
-  // convert from 'x' fields back into ymd fields
+  expandDbContents(obj);
+  obj.lastModified = row.updated;
+  obj.v = 'yahrzeit';
+  ctx.state.ulid = id;
+  return obj;
+}
+
+/**
+ * Converts compact DB JSON (as written by {@link compactJsonToSave}) back
+ * into the form fields the yahrzeit form uses: `x1` -> `y1`/`m1`/`d1`,
+ * `t1` 'y' -> 'Yahrzeit', `s1` 1 -> 'on'. Modifies `obj` in place.
+ * @param {Object<string,any>} obj
+ * @return {Object<string,any>}
+ */
+export function expandDbContents(obj) {
   const maxId = getMaxYahrzeitId(obj);
   for (let i = 1; i <= maxId; i++) {
     const date = obj['x' + i];
@@ -141,10 +155,94 @@ export async function getYahrzeitDetailsFromDb(ctx, id) {
       obj['s' + i] = sunset ? 'on' : 'off';
     }
   }
-  obj.lastModified = row.updated;
-  obj.v = 'yahrzeit';
-  ctx.state.ulid = id;
   return obj;
+}
+
+/**
+ * Groups the numbered fields (`n3`, `x3`, `t3`, `s3`, ...) of a compact
+ * calendar by entry number, in ascending order.
+ * @private
+ * @param {Object<string,any>} obj
+ * @return {Object<string,any>[]}
+ */
+function getEntries(obj) {
+  const byNum = new Map();
+  for (const [k, val] of Object.entries(obj)) {
+    if (isNumKey(k)) {
+      const num = Number.parseInt(k.substring(1), 10);
+      let entry = byNum.get(num);
+      if (!entry) {
+        entry = {};
+        byNum.set(num, entry);
+      }
+      entry[k[0]] = val;
+    }
+  }
+  return [...byNum.keys()].sort((a, b) => a - b).map((num) => byNum.get(num));
+}
+
+/**
+ * @private
+ * @param {Object<string,any>} entry
+ * @return {string}
+ */
+function entryKey(entry) {
+  const name = typeof entry.n === 'string' ? entry.n.trim() : '';
+  const type = typeof entry.t === 'string' && entry.t.length ? entry.t[0].toLowerCase() : 'y';
+  const sunset = (entry.s === 'on' || entry.s == 1) ? 1 : 0;
+  return [entry.x, type, sunset, name].join('\0');
+}
+
+/**
+ * Counts the entries of compact calendar `current` that are missing from
+ * compact calendar `submitted`: what saving `submitted` over `current`
+ * would lose. Entries match on date, type, after-sunset flag and trimmed name.
+ * @param {Object<string,any>} current
+ * @param {Object<string,any>} submitted
+ * @return {number}
+ */
+export function countLostEntries(current, submitted) {
+  const keys = new Set(getEntries(submitted).map(entryKey));
+  return getEntries(current).filter((entry) => !keys.has(entryKey(entry))).length;
+}
+
+/**
+ * Union-merges two compact calendars (both already passed through
+ * {@link compactJsonToSave}) after a mid-air collision: every entry in
+ * `current` (what is in the DB now), followed by each entry of `submitted`
+ * that isn't already in `current`. Nothing is ever dropped; the price is that
+ * an edit or a deletion made on a stale copy shows up as a duplicate or a
+ * resurrected entry, for the user to review before saving.
+ *
+ * Calendar settings (hebdate, yizkor, years, ...) come from `submitted`,
+ * except `em`, which is kept from `current` when it has one.
+ * @param {Object<string,any>} current
+ * @param {Object<string,any>} submitted
+ * @return {Object<string,any>} a new compact calendar
+ */
+export function mergeYahrzeitContents(current, submitted) {
+  const merged = {};
+  for (const [k, val] of Object.entries(submitted)) {
+    if (!isNumKey(k)) {
+      merged[k] = val;
+    }
+  }
+  if (!empty(current.em)) {
+    merged.em = current.em;
+  }
+  const entries = getEntries(current);
+  const seen = new Set(entries.map(entryKey));
+  for (const entry of getEntries(submitted)) {
+    if (!seen.has(entryKey(entry))) {
+      entries.push(entry);
+    }
+  }
+  entries.forEach((entry, idx) => {
+    for (const [prefix, val] of Object.entries(entry)) {
+      merged[prefix + (idx + 1)] = val;
+    }
+  });
+  return merged;
 }
 
 /**

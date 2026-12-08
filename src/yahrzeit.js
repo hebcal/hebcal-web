@@ -18,6 +18,9 @@ import {getMaxYahrzeitId, isNumKey, summarizeAnniversaryTypes,
   DEFAULT_YEARS,
   getNumYears,
   compactJsonToSave,
+  expandDbContents,
+  mergeYahrzeitContents,
+  countLostEntries,
   getCalendarNames, makeCalendarTitle,
   getYahrzeitDetailsFromDb, getYahrzeitDetailForId} from './yahrzeitCommon.js';
 import {getYahrzeitSubscriptions} from './accountSubscriptions.js';
@@ -117,7 +120,37 @@ export async function yahrzeitApp(ctx) {
   }
   const seq = +(q.seq) || 0;
   ctx.state.seq = seq + 1;
-  const count = Math.max(+q.count || 1, maxId);
+  await makeResults(ctx, seq);
+  if (ctx.state.conflict) {
+    // saveDataToDb() didn't save; it replaced ctx.state.q with a merge of
+    // the DB copy and this submission. Rebuild the page from that.
+    await makeResults(ctx, seq);
+  }
+  const q2 = ctx.state.q;
+  const count = Math.max(+q2.count || 1, ctx.state.maxId);
+  q2.years = getNumYears(q2.years);
+  ctx.state.typesSet = getAnniversaryTypes(q2);
+  // Set after a signed-in "Save" redirects back here (see yahrzeit-email.js).
+  ctx.state.savedToAccount = ctx.request.query.saved === '1';
+  ctx.status = ctx.state.conflict ? 409 : 200;
+  if (doesCookieNeedRefresh(ctx)) {
+    const ck = processCookieAndQuery(ctx.cookies.get('C'), hebcalFormDefaults, q2);
+    setHebcalCookie(ctx, ck);
+  }
+  await ctx.render('yahrzeit', {
+    count,
+  });
+}
+
+/**
+ * Builds the results table and download links from `ctx.state.q`, saving it
+ * to the DB on POST.
+ * @param {import('koa').Context} ctx
+ * @param {number} seq the submitted sequence number, 0 if none
+ */
+async function makeResults(ctx, seq) {
+  const q = ctx.state.q;
+  const maxId = ctx.state.maxId = getMaxYahrzeitId(q);
   ctx.state.adarInfo = false;
   ctx.state.futureDate = false;
   ctx.state.distantPastDate = false;
@@ -139,7 +172,6 @@ export async function yahrzeitApp(ctx) {
           ctx.state.distantPastDate = info;
         }
       }
-      ctx.status = 200;
       if (ctx.method === 'POST' || ctx.state.showDownload) {
         setYahrzeitCookie(ctx);
       }
@@ -152,18 +184,6 @@ export async function yahrzeitApp(ctx) {
       await saveDataToDb(ctx);
     }
   }
-  q.years = getNumYears(q.years);
-  ctx.state.typesSet = getAnniversaryTypes(q);
-  // Set after a signed-in "Save" redirects back here (see yahrzeit-email.js).
-  ctx.state.savedToAccount = ctx.request.query.saved === '1';
-  ctx.status = 200;
-  if (doesCookieNeedRefresh(ctx)) {
-    const ck = processCookieAndQuery(ctx.cookies.get('C'), hebcalFormDefaults, q);
-    setHebcalCookie(ctx, ck);
-  }
-  await ctx.render('yahrzeit', {
-    count,
-  });
 }
 
 /**
@@ -307,7 +327,7 @@ async function makeDownloadProps(ctx) {
   q.v = 'yahrzeit';
   if (ctx.method === 'POST') {
     await saveDataToDb(ctx);
-    ctx.state.showDownload = true;
+    ctx.state.showDownload = !ctx.state.conflict;
   }
   const id = ctx.state.ulid;
   const dlhref = `${downloadPrefix}/v3/${id}/${filename}`;
@@ -332,10 +352,33 @@ async function makeDownloadProps(ctx) {
   };
 }
 
-async function saveDataToDb(ctx) {
+/**
+ * Saves `ctx.state.q` to the DB, unless that would overwrite a change made
+ * since the form was loaded (a "mid-air collision").
+ *
+ * The form carries `seq`, one more than the sequence number of the DB row
+ * it was built from. A submitted `seq` that is not greater than the DB's
+ * means someone else saved in the meantime. If saving would then drop an
+ * entry that is in the DB, nothing is written: `ctx.state.conflict` is set
+ * and `ctx.state.q` becomes a union of the DB entries and the submitted ones
+ * (see `mergeYahrzeitContents()`) for the user to review and save.
+ * A POST with no `seq` (API clients) skips the check.
+ *
+ * The UPDATE is a compare-and-swap on the sequence number read, so two
+ * saves racing between the SELECT and the UPDATE can't both win.
+ *
+ * Afterwards `ctx.state.seq` is always one more than the DB's sequence number.
+ * @param {import('koa').Context} ctx
+ * @param {number} [attempt]
+ */
+async function saveDataToDb(ctx, attempt = 0) {
+  if (ctx.state.conflict) {
+    return; // second makeResults() pass after a conflict: never save
+  }
   const toSave = {...ctx.state.q};
-  const seq = +(toSave.seq) || 1;
+  const submittedSeq = +(toSave.seq) || 0;
   compactJsonToSave(toSave);
+  delete toSave.seq;
   const id = ctx.state.ulid;
   const logInfo = makeLogInfo(ctx);
   delete logInfo.duration;
@@ -344,30 +387,81 @@ async function saveDataToDb(ctx) {
   const db = ctx.mysql;
   const sqlExists = 'SELECT contents FROM yahrzeit WHERE id = ?';
   const results = await db.query2(ctx, {sql: sqlExists, values: [id], timeout: TIMEOUT});
-  if (results?.[0]) {
-    const prev = results[0].contents;
-    compactJsonToSave(prev);
-    toSave.seq = prev.seq = -1; // ignore sequence number during comparison
-    if (isDeepStrictEqual(toSave, prev)) {
-      logInfo.msg = `yahrzeit-db: no change to calendarId=${id}`;
-      ctx.logger.info(logInfo);
-      return;
-    }
-  }
-  toSave.seq = seq;
-  const contents = JSON.stringify(toSave);
   const ip = getIpAddress(ctx);
-  if (!results?.[0]) {
+  const row = results?.[0];
+  if (!row) {
+    const savedSeq = Math.max(submittedSeq, 1);
+    const contents = JSON.stringify({...toSave, seq: savedSeq});
     const sql = 'REPLACE INTO yahrzeit (id, created, updated, ip, contents) VALUES (?, NOW(), NOW(), ?, ?)';
     await db.execute2(ctx, {sql, values: [id, ip, contents], timeout: TIMEOUT});
+    ctx.state.seq = savedSeq + 1;
     logInfo.msg = `yahrzeit-db: created calendarId=${id}`;
     ctx.logger.info(logInfo);
-  } else {
-    const sql = 'UPDATE yahrzeit SET updated = NOW(), contents = ?, ip = ? WHERE id = ?';
-    await db.execute2(ctx, {sql, values: [contents, ip, id], timeout: TIMEOUT});
-    logInfo.msg = `yahrzeit-db: updated calendarId=${id}`;
-    ctx.logger.info(logInfo);
+    return;
   }
+  const prev = row.contents;
+  const prevSeqRaw = prev.seq;
+  const prevSeq = +prevSeqRaw || 0;
+  compactJsonToSave(prev);
+  delete prev.seq;
+  if (submittedSeq > 0 && prevSeq >= submittedSeq) {
+    // Stale form. If it still has every entry the DB has, saving it loses
+    // nothing but settings, so go ahead (keeping em, which the form may
+    // predate). Otherwise stop and let the user review a merge.
+    if (countLostEntries(prev, toSave) !== 0) {
+      setConflict(ctx, toSave, prev, prevSeq, submittedSeq, logInfo);
+      return;
+    }
+    if (empty(toSave.em) && !empty(prev.em)) {
+      toSave.em = prev.em;
+    }
+  }
+  if (isDeepStrictEqual(toSave, prev)) {
+    // A double-click, or a resubmit of an unchanged form.
+    ctx.state.seq = prevSeq + 1;
+    logInfo.msg = `yahrzeit-db: no change to calendarId=${id}`;
+    ctx.logger.info(logInfo);
+    return;
+  }
+  const savedSeq = Math.max(submittedSeq, prevSeq + 1);
+  const contents = JSON.stringify({...toSave, seq: savedSeq});
+  // Compare-and-swap on the sequence number we just read, in case another
+  // save lands between the SELECT above and this UPDATE.
+  const sql = 'UPDATE yahrzeit SET updated = NOW(), contents = ?, ip = ? WHERE id = ?' +
+    ` AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(contents, '$.seq')), '0') = ?`;
+  const expectedSeq = prevSeqRaw === undefined ? '0' : String(prevSeqRaw);
+  const result = await db.execute2(ctx, {sql, values: [contents, ip, id, expectedSeq], timeout: TIMEOUT});
+  if (result?.affectedRows === 0) {
+    // Lost the race: start over against the row that won.
+    if (attempt >= 2) {
+      ctx.throw(503, `Calendar ${id} is being changed by someone else; please try again`);
+    }
+    return saveDataToDb(ctx, attempt + 1);
+  }
+  ctx.state.seq = savedSeq + 1;
+  logInfo.msg = `yahrzeit-db: updated calendarId=${id}`;
+  ctx.logger.info(logInfo);
+}
+
+/**
+ * @param {import('koa').Context} ctx
+ * @param {Object<string,any>} toSave compact submitted calendar
+ * @param {Object<string,any>} current compact calendar now in the DB
+ * @param {number} currentSeq
+ * @param {number} submittedSeq
+ * @param {Object<string,any>} logInfo
+ */
+function setConflict(ctx, toSave, current, currentSeq, submittedSeq, logInfo) {
+  const merged = expandDbContents(mergeYahrzeitContents(current, toSave));
+  merged.v = 'yahrzeit';
+  merged.ulid = ctx.state.ulid;
+  ctx.state.q = merged;
+  ctx.state.seq = currentSeq + 1;
+  ctx.state.conflict = true;
+  ctx.state.showDownload = false;
+  logInfo.msg = `yahrzeit-db: conflict calendarId=${logInfo.calendarId} ` +
+    `seq=${submittedSeq} db=${currentSeq}`;
+  ctx.logger.warn(logInfo);
 }
 
 function removeEmptyArgs(q) {

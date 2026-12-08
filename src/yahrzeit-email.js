@@ -239,6 +239,9 @@ export async function yahrzeitEmailSub(ctx) {
   const details = await getYahrzeitDetailsFromDb(ctx, calendarId);
   if (!details.em) {
     details.em = q.em;
+    // Bump seq so an edit form opened before this (with no em) gets a
+    // mid-air collision instead of silently dropping em when it saves.
+    details.seq = (+details.seq || 0) + 1;
     compactJsonToSave(details);
     const contents = JSON.stringify(details);
     const sql = 'UPDATE yahrzeit SET updated = NOW(), contents = ?, ip = ? WHERE id = ?';
