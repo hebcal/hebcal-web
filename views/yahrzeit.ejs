@@ -28,6 +28,14 @@ Hebcal account<% if (locals.user && locals.user.email) { %> (<%= locals.user.ema
 and you will receive annual reminder emails.
 </div><!-- .alert -->
 <% } %>
+<% if (locals.conflict) { %>
+<div class="alert alert-danger mt-2" role="alert" id="conflict-alert">
+<strong>Not saved yet.</strong> Someone else changed this calendar after you
+opened it. To avoid losing anyone's work, the list below combines their
+entries with yours. Please <a href="#form" class="alert-link">review the form</a>,
+remove any duplicates, and click <strong>Update Calendar</strong> to save.
+</div><!-- .alert -->
+<% } %>
 <% if (typeof locals.q.ref_url === 'string') { -%>
 <% let ref_text = locals.q.ref_text || locals.q.ref_url; -%>
 <p class="lead">Welcome to the Hebcal Yahrzeit + Anniversary Calendar.</p>

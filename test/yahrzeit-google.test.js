@@ -69,8 +69,15 @@ describe('yahrzeit Google sign-in', () => {
   it('signed-in + unsaved calendar renders the confirmation and a direct (non-modal) Save form', async () => {
     const sid = 'b'.repeat(32);
     mysql.seedSession({userId: 'yz2', email: 'yz2@example.com', sessionId: sid});
+    // A calendar of its own: the Save test above wrote em into CAL.
+    const unsaved = '01jthv2t5k88yermamssn9unsv';
+    mysql.mockData.yahrzeitCalendars[unsaved] = {
+      contents: {x1: '1978-12-08', n1: 'Golda Meir', t1: 'y', years: 20},
+      updated: new Date('2025-01-01'),
+      downloaded: 1,
+    };
     const res = await request(server)
-        .get(`/yahrzeit/edit/${CAL}?saved=1`)
+        .get(`/yahrzeit/edit/${unsaved}?saved=1`)
         .set('Cookie', cookie(sid));
     expect(res.status).toBe(200);
     expect(res.text).toContain('Saved to your account');

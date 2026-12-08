@@ -162,6 +162,32 @@ export class MockMysqlDb {
           .map((r) => ({id: r.id, sub_status: r.sub_status}));
     }
 
+    // Writes to a yahrzeit calendar row. The UPDATE emulates the optional
+    // compare-and-swap on contents->>'$.seq' that saveDataToDb() adds.
+    if (sql.startsWith('REPLACE INTO yahrzeit ')) {
+      const [id, , contents] = args;
+      this.mockData.yahrzeitCalendars[id] = {
+        contents: JSON.parse(contents), updated: new Date(), downloaded: 0,
+      };
+      return {affectedRows: 1};
+    }
+    if (sql.startsWith('UPDATE yahrzeit SET updated = NOW(), contents = ?')) {
+      const [contents, , id, expectedSeq] = args;
+      const row = this.mockData.yahrzeitCalendars[id];
+      if (!row) {
+        return {affectedRows: 0};
+      }
+      if (sql.includes('$.seq')) {
+        const cur = row.contents.seq;
+        if ((cur === undefined ? '0' : String(cur)) !== expectedSeq) {
+          return {affectedRows: 0};
+        }
+      }
+      row.contents = JSON.parse(contents);
+      row.updated = new Date();
+      return {affectedRows: 1};
+    }
+
     // Handle SELECT queries for yahrzeit calendar data
     if (sql.includes('SELECT') && sql.includes('FROM yahrzeit') && !sql.includes('yahrzeit_email')) {
       const id = args[0];

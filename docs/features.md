@@ -29,6 +29,21 @@ Edit-page detection in `makeQuery()` keys on `query.id` / the `/edit/` path, so
 links back to a saved calendar must be `/yahrzeit/edit/<ulid>`, never
 `/yahrzeit?ulid=…` (a `?ulid=` GET silently fails to load it).
 
+**Mid-air collisions.** Each save replaces the whole list, so two people
+editing one calendar could silently overwrite each other. `contents.seq` is a
+version number: the form's hidden `seq` is one more than the DB row it was built
+from (`ctx.state.seq`, kept in step after every POST, including "no change").
+In `saveDataToDb()`, a submitted `seq` <= the DB's means the form is stale.
+A stale form that still contains every DB entry (`countLostEntries() === 0`)
+saves anyway, keeping the DB's `em`. Otherwise nothing is written: the response
+is **409** with the form filled with `mergeYahrzeitContents()` (DB entries, then
+submitted entries not already there) and a "Not saved yet" alert, so one click
+of Update saves the union. The duplicate check runs before "no change". The
+UPDATE is a compare-and-swap on `JSON_EXTRACT(contents,'$.seq')`, retried on
+loss. A POST without `seq` (API clients) skips the check but still advances
+`seq`. Anything else that rewrites `contents` (e.g. `yahrzeit-email.js` adding
+`em`) must bump `seq` too.
+
 ## Shabbat browse (`shabbat-browse.js`, `/shabbat/browse/<country>[.xml]`)
 
 `init()` runs one `GROUP BY country, admin1` count at startup, which decides
