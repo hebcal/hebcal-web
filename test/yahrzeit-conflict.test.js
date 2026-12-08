@@ -98,6 +98,15 @@ describe('yahrzeit mid-air collision', () => {
     expect([row().n1, row().n2, row().n3]).toEqual(['Golda Meir', 'David Ben-Gurion', 'Yitzhak Rabin']);
   });
 
+  it('the 409 page gets the normal nonce CSP, not the error lockdown', async () => {
+    const res = await post([{...GOLDA, n: 'Someone Else'}], {seq: '5'});
+    expect(res.status).toBe(409);
+    const csp = res.headers['content-security-policy'];
+    const nonce = csp.match(/'nonce-([\w-]+)'/)[1];
+    expect(csp).not.toContain(`default-src 'self'`);
+    expect(res.text).toContain(`<script nonce="${nonce}"`);
+  });
+
   it('a stale form with an edited entry keeps both versions in the merge', async () => {
     const res = await post([{...GOLDA, n: 'Golda Meyerson'}], {seq: '5'});
     expect(res.status).toBe(409);
