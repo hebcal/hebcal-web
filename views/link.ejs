@@ -23,17 +23,16 @@ times and Torah portion directly on your synagogue’s website.</p>
 <p>Browse the <a href="/home/developer-apis">Hebcal web developer
 APIs</a> to display other information on your site (e.g. today's
 Hebrew date, a full Jewish Calendar, RSS feeds).</p>
-<h3><%= locals.locationName %></h3>
-<a href="#change">Change city</a>
-<div class="d-flex align-items-end gap-3 mb-2">
-<p class="mb-0"><b>Instructions:</b> Copy everything from this box and paste it into
-the appropriate place in your HTML.</p>
-<button type="button" class="btn btn-sm btn-secondary grabBtn ms-auto text-nowrap"
+<p><span class="h3"><%= locals.locationName %></span> (<a href="#change">Change city</a>)</p>
+<div class="float-end ms-3 mb-2 d-print-none">
+<button type="button" class="btn btn-sm btn-secondary grabBtn ms-2 text-nowrap"
  data-bs-animation="false" data-clipboard-target="#embed-code">
 <svg class="icon icon-md align-top"><use href="<%=locals.spriteHref%>#clippy"></use></svg>
 Copy
 </button>
 </div>
+<p class="mb-3"><b>Instructions:</b> Copy everything from this box and paste it into
+the appropriate place in your HTML.</p>
 <pre><code class="html" id="embed-code">&lt;script async src="https://www.hebcal.com/shabbat?cfg=j2&amp;<%= locals.geoUrlArgs %>&amp;tgt=_top"&gt;&lt;/script&gt;
 </code></pre>
 
