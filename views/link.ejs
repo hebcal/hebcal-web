@@ -27,23 +27,14 @@ Hebrew date, a full Jewish Calendar, RSS feeds).</p>
 <a href="#change">Change city</a>
 <p><b>Instructions:</b> Copy everything from this box and paste it into
 the appropriate place in your HTML.</p>
-<pre><code class="html">&lt;div id="hebcal-shabbat"&gt;&lt;/div&gt;
-&lt;script&gt;
-fetch('https://www.hebcal.com/shabbat?cfg=i2&amp;<%= locals.geoUrlArgs %>&amp;tgt=_top')
-  .then(response =&gt; response.text())
-  .then(data =&gt; document.getElementById('hebcal-shabbat').innerHTML = data);
-&lt;/script&gt;
+<pre><code class="html">&lt;script async src="https://www.hebcal.com/shabbat?cfg=j2&amp;<%= locals.geoUrlArgs %>&amp;tgt=_top"&gt;&lt;/script&gt;
 </code></pre>
 
 <p>The result will look like this (<a href="#fonts">customize fonts</a>):</p>
 
 <div class="card">
 <div class="card-body">
-<div id="hebcal-shabbat"></div>
-<script nonce="<%=locals.nonce%>">
-fetch('/shabbat?cfg=i2&<%- locals.geoUrlArgs %>&tgt=_top')
-  .then(response => response.text())
-  .then(data => document.getElementById('hebcal-shabbat').innerHTML = data);
+<script nonce="<%=locals.nonce%>" async src="https://www.hebcal.com/shabbat?cfg=j2&<%- locals.geoUrlArgs %>&tgt=_top">
 </script>
 </div><!-- .card-body -->
 </div><!-- .card -->
