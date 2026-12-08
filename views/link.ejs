@@ -25,10 +25,29 @@ APIs</a> to display other information on your site (e.g. today's
 Hebrew date, a full Jewish Calendar, RSS feeds).</p>
 <h3><%= locals.locationName %></h3>
 <a href="#change">Change city</a>
-<p><b>Instructions:</b> Copy everything from this box and paste it into
+<div class="d-flex align-items-end gap-3 mb-2">
+<p class="mb-0"><b>Instructions:</b> Copy everything from this box and paste it into
 the appropriate place in your HTML.</p>
-<pre><code class="html">&lt;script async src="https://www.hebcal.com/shabbat?cfg=j2&amp;<%= locals.geoUrlArgs %>&amp;tgt=_top"&gt;&lt;/script&gt;
+<button type="button" class="btn btn-sm btn-secondary grabBtn ms-auto text-nowrap"
+ data-bs-animation="false" data-clipboard-target="#embed-code">
+<svg class="icon icon-md align-top"><use href="<%=locals.spriteHref%>#clippy"></use></svg>
+Copy
+</button>
+</div>
+<pre><code class="html" id="embed-code">&lt;script async src="https://www.hebcal.com/shabbat?cfg=j2&amp;<%= locals.geoUrlArgs %>&amp;tgt=_top"&gt;&lt;/script&gt;
 </code></pre>
+
+<p>If your site sends a Content-Security-Policy (CSP) header, it must allow
+scripts from Hebcal: add <code>https://www.hebcal.com</code> to the
+<code>script-src</code> directive, for example
+<code>script-src 'self' https://www.hebcal.com</code>. No other directive is
+needed, because the script carries the Shabbat times with it and doesn’t make
+any further requests. If your policy uses <code>'strict-dynamic'</code>, host
+allowlists are ignored; add your page’s <code>nonce</code> attribute to the
+<code>&lt;script&gt;</code> tag instead. MDN explains
+<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP">how CSP works</a>
+and the <a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/script-src"><code>script-src</code> directive</a>
+in detail.</p>
 
 <p>The result will look like this (<a href="#fonts">customize fonts</a>):</p>
 
@@ -103,4 +122,4 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
-<%- await include('partials/footer.ejs', {footerScripts: {tooltip: true, typeahead: true}}) -%>
+<%- await include('partials/footer.ejs', {footerScripts: {tooltip: true, typeahead: true, clipboard: true}}) -%>
