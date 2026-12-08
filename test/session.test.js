@@ -140,6 +140,78 @@ describe('DB-backed sessions', () => {
         .toBeGreaterThan(soon.getTime());
   });
 
+  it('does not wait on the expiry refresh UPDATE', async () => {
+    const mysql = new MockMysqlDb();
+    const sid = 'e'.repeat(32);
+    const soon = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+    mysql.seedSession({
+      userId: 'u_slow', email: 's@example.com', sessionId: sid, expires: soon,
+    });
+    const origQuery = mysql.query.bind(mysql);
+    let updateSeen = false;
+    mysql.query = (sql, params) => {
+      if (String(sql).includes('UPDATE user_session')) {
+        updateSeen = true;
+        return new Promise(() => {}); // never settles
+      }
+      return origQuery(sql, params);
+    };
+    const ctx = fakeCtx(mysql);
+    ctx._jar.set(SESSION_COOKIE, signValue(sid, SECRET));
+    await loadSession(ctx);
+    expect(updateSeen).toBe(true);
+    expect(ctx.state.user).toBeTruthy();
+    expect(ctx._jar.get(SESSION_COOKIE)).toBe(signValue(sid, SECRET));
+  });
+
+  it('logs, rather than throws, when the expiry refresh UPDATE fails', async () => {
+    const mysql = new MockMysqlDb();
+    const sid = 'f'.repeat(32);
+    const soon = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
+    mysql.seedSession({
+      userId: 'u_fail', email: 'f@example.com', sessionId: sid, expires: soon,
+    });
+    const origQuery = mysql.query.bind(mysql);
+    mysql.query = (sql, params) => {
+      if (String(sql).includes('UPDATE user_session')) {
+        return Promise.reject(new Error('Lock wait timeout exceeded'));
+      }
+      return origQuery(sql, params);
+    };
+    const ctx = fakeCtx(mysql);
+    const warnings = [];
+    ctx.logger = {warn: (err, msg) => warnings.push(msg)};
+    ctx._jar.set(SESSION_COOKIE, signValue(sid, SECRET));
+    await loadSession(ctx);
+    expect(ctx.state.user).toBeTruthy();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(warnings).toContain('failed to refresh session expiry');
+  });
+
+  it('does not wait on deleting an expired session', async () => {
+    const mysql = new MockMysqlDb();
+    const sid = '9'.repeat(32);
+    mysql.seedSession({
+      userId: 'u3', email: 'x@example.com', sessionId: sid,
+      expires: new Date(Date.now() - 1000),
+    });
+    const origQuery = mysql.query.bind(mysql);
+    let deleteSeen = false;
+    mysql.query = (sql, params) => {
+      if (String(sql).includes('DELETE FROM user_session')) {
+        deleteSeen = true;
+        return new Promise(() => {}); // never settles
+      }
+      return origQuery(sql, params);
+    };
+    const ctx = fakeCtx(mysql);
+    ctx._jar.set(SESSION_COOKIE, signValue(sid, SECRET));
+    await loadSession(ctx);
+    expect(deleteSeen).toBe(true);
+    expect(ctx.state.user).toBeUndefined();
+    expect(ctx._jar.has(SESSION_COOKIE)).toBe(false);
+  });
+
   it('treats the request as anonymous when MySQL is down', async () => {
     const mysql = new MockMysqlDb();
     mysql.query = async () => {

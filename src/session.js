@@ -173,12 +173,12 @@ export async function loadSession(ctx) {
     return;
   }
   if (new Date(row.expires).getTime() < Date.now()) {
-    // Expired: drop the row and clear the cookie.
-    try {
-      await destroySessionById(ctx, sessionId);
-    } catch (err) {
-      ctx.logger.warn(err, 'failed to delete expired session');
-    }
+    // Expired: clear the cookie and drop the row. The DELETE is only cleanup
+    // (the request is anonymous whatever it does), so don't hold the page on it.
+    const logger = ctx.logger;
+    destroySessionById(ctx, sessionId).catch((err) => {
+      logger.warn(err, 'failed to delete expired session');
+    });
     clearSessionCookie(ctx);
     return;
   }
@@ -188,16 +188,12 @@ export async function loadSession(ctx) {
     email: row.email,
     displayName: row.display_name,
   };
-  try {
-    await touchIfStale(ctx, sessionId, row.expires);
-  } catch (err) {
-    ctx.logger.warn(err, 'failed to refresh session expiry');
-  }
+  touchIfStale(ctx, sessionId, row.expires);
 }
 
 /**
  * Slide the expiry forward for an active session, but at most once per refresh
- * window (a day). This must NOT run on every request: re-setting the cookie
+ * window (a week). This must NOT run on every request: re-setting the cookie
  * emits a `Set-Cookie` header, and Varnish refuses to cache any response that
  * carries one -- so a per-request refresh would make every cacheable page
  * uncacheable for a logged-in user. Gating it means the common case emits no
@@ -206,18 +202,24 @@ export async function loadSession(ctx) {
  * @param {string} sessionId
  * @param {Date} expires current expiry from the DB
  */
-async function touchIfStale(ctx, sessionId, expires) {
+function touchIfStale(ctx, sessionId, expires) {
   const now = Date.now();
   const remaining = new Date(expires).getTime() - now;
   // `remaining` starts at SESSION_TTL_MS and shrinks; refresh once it has
-  // dropped by a full refresh window (i.e. ~a day has passed since last set).
+  // dropped by a full refresh window (i.e. ~a week has passed since last set).
   if (remaining > SESSION_TTL_MS - SESSION_REFRESH_MS) {
     return;
   }
   const newExpires = new Date(now + SESSION_TTL_MS);
-  await ctx.mysql.query('UPDATE user_session SET expires = ? WHERE id = ?',
-      [newExpires, sessionId]);
   setSessionCookie(ctx, sessionId, newExpires);
+  // Don't hold every page for a signed-in user on this write. If it fails, the
+  // row keeps its old expiry, so the next request simply tries again; the row's
+  // expiry, not the cookie's, is what decides whether the session is valid.
+  const logger = ctx.logger;
+  ctx.mysql.query('UPDATE user_session SET expires = ? WHERE id = ?',
+      [newExpires, sessionId]).catch((err) => {
+    logger.warn(err, 'failed to refresh session expiry');
+  });
 }
 
 /**
