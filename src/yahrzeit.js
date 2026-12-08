@@ -98,7 +98,7 @@ export async function yahrzeitApp(ctx) {
     return ctx.render('yahrzeit-calpicker', {calendars});
   }
   ctx.state.showDownload = false;
-  const q = ctx.state.q = await makeQuery(ctx);
+  let q = ctx.state.q = await makeQuery(ctx);
   const maxId = ctx.state.maxId = getMaxYahrzeitId(q);
   if (q.cfg === 'json') {
     ctx.body = renderJson(maxId, q);
@@ -126,15 +126,16 @@ export async function yahrzeitApp(ctx) {
     // the DB copy and this submission. Rebuild the page from that.
     await makeResults(ctx, seq);
   }
-  const q2 = ctx.state.q;
-  const count = Math.max(+q2.count || 1, ctx.state.maxId);
-  q2.years = getNumYears(q2.years);
-  ctx.state.typesSet = getAnniversaryTypes(q2);
+  // On a conflict, ctx.state.q is now a different object (the merge).
+  q = ctx.state.q;
+  const count = Math.max(+q.count || 1, ctx.state.maxId);
+  q.years = getNumYears(q.years);
+  ctx.state.typesSet = getAnniversaryTypes(q);
   // Set after a signed-in "Save" redirects back here (see yahrzeit-email.js).
   ctx.state.savedToAccount = ctx.request.query.saved === '1';
   ctx.status = ctx.state.conflict ? 409 : 200;
   if (doesCookieNeedRefresh(ctx)) {
-    const ck = processCookieAndQuery(ctx.cookies.get('C'), hebcalFormDefaults, q2);
+    const ck = processCookieAndQuery(ctx.cookies.get('C'), hebcalFormDefaults, q);
     setHebcalCookie(ctx, ck);
   }
   await ctx.render('yahrzeit', {
