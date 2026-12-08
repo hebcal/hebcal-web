@@ -20,7 +20,15 @@ export async function emailOpen(ctx) {
   }
   const loc = transliterate(q.loc || '');
   matomoTrack(ctx, 'Email', 'open', q['utm_campaign']);
-  await saveEmailOpenToDb(ctx, loc);
+  // Don't make the mail client wait on MySQL: a slow connection or commit
+  // used to hold the pixel for over a second, and a failed insert answered
+  // 503 (a broken image). Open counts are approximate anyway (image blocking,
+  // Apple Mail Privacy Protection), so a lost row is only logged.
+  const logger = ctx.logger;
+  const msgid = q.msgid;
+  saveEmailOpenToDb(ctx, loc).catch((err) => {
+    logger.warn({err, msgid}, 'email_open insert failed');
+  });
   return sendGif(ctx);
 }
 

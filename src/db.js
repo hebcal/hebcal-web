@@ -29,7 +29,11 @@ export class MysqlDb {
     pool.getConnection(function(err, connection) {
       if (err) {
         logger.error(err, `Cannot connect to ${connURL}`);
+        return;
       }
+      // This only checks that MySQL is reachable; hand the connection back,
+      // or it is held for the life of the process and the pool runs one short.
+      connection.release();
     });
     this.pool = pool.promise();
   }

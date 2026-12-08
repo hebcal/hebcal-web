@@ -3,7 +3,7 @@ import {routeLabel} from '../src/app-common.js';
 
 const www = new Set([
   '/', 'converter', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
-  'sedrot', 'omer', 'yahrzeit', 'ical', 'learning',
+  'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'email',
 ]);
 
 describe('routeLabel', () => {
@@ -34,6 +34,19 @@ describe('routeLabel', () => {
     expect(routeLabel('/shabbat/browse/united-states.xml', www))
         .toBe('/shabbat/browse');
     expect(routeLabel('/shabbat/browsex', www)).toBe('/shabbat');
+  });
+});
+
+describe('routeLabel for /email', () => {
+  it('labels the email form and the open-tracking pixel together', () => {
+    expect(routeLabel('/email', www)).toBe('/email');
+    expect(routeLabel('/email/', www)).toBe('/email');
+    expect(routeLabel('/email/verify.php?abc', www)).toBe('/email');
+    expect(routeLabel('/email/subscription-status', www)).toBe('/email');
+    expect(routeLabel('/email/open', www)).toBe('/email');
+    expect(routeLabel('/email/open?msgid=abc.def&loc=x', www))
+        .toBe('/email');
+    expect(routeLabel('/emailx', www)).toBe('other');
   });
 });
 
