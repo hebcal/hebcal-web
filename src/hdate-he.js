@@ -1,3 +1,4 @@
+import {insertHebDate} from './hdateEmbed';
 import {greg2abs} from '@hebcal/hdate/dist/esm/greg';
 import {abs2hebrew} from '@hebcal/hdate/dist/esm/hdateBase';
 import {gematriyaDate0} from './gematriyaDate';
@@ -11,4 +12,4 @@ function hdateStr() {
   return gematriyaDate0(hd.yy, hd.mm, hd.dd);
 }
 const str = hdateStr();
-document.write(str);
+insertHebDate(str);

@@ -1,3 +1,4 @@
+import {insertHebDate} from './hdateEmbed';
 import {greg2abs} from '@hebcal/hdate/dist/esm/greg';
 import {abs2hebrew, getMonthName} from '@hebcal/hdate/dist/esm/hdateBase';
 function ordinal(n) {
@@ -13,4 +14,4 @@ if (dt.getHours() > 19) {
 const hdt = abs2hebrew(abs);
 const mname = getMonthName(hdt.mm, hdt.yy);
 const dateStr = ordinal(hdt.dd) + ' of ' + mname + ', ' + hdt.yy;
-document.write(dateStr);
+insertHebDate(dateStr);
