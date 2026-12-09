@@ -1,4 +1,4 @@
-import {insertHebDate} from './hdateEmbed';
+import {insertHebDate} from './hdateEmbed.js';
 import {greg2abs} from '@hebcal/hdate/dist/esm/greg';
 import {abs2hebrew, getMonthName} from '@hebcal/hdate/dist/esm/hdateBase';
 function ordinal(n) {

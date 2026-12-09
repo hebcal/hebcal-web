@@ -1,4 +1,4 @@
-import {insertHebDate} from './hdateEmbed';
+import {insertHebDate} from './hdateEmbed.js';
 import {greg2abs} from '@hebcal/hdate/dist/esm/greg';
 import {gematriya} from '@hebcal/hdate/dist/esm/gematriya';
 import {abs2hebrew, months, isLeapYear} from '@hebcal/hdate/dist/esm/hdateBase';
