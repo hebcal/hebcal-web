@@ -36,6 +36,22 @@ document.getElementById('newrow').addEventListener('click', function() {
   return false;
 });
 
+// Keep a spare blank row at the bottom: when the user focuses the Name, Day
+// or Year field of the final row, append another blank row. One delegated
+// focusin listener on #rows also covers rows added later by addNewRow().
+const rowsEl = document.getElementById('rows');
+rowsEl.addEventListener('focusin', function(event) {
+  const el = event.target;
+  if (!/^[ndy]\d+$/.test(el.id)) {
+    return;
+  }
+  const row = el.closest('.yahrzeit-row');
+  const rows = rowsEl.querySelectorAll('.yahrzeit-row');
+  if (row && row === rows[rows.length - 1]) {
+    addNewRow();
+  }
+});
+
 const checkbox = document.getElementById('yizkor');
 const radio0 = document.getElementById('i0');
 const radio1 = document.getElementById('i1');
