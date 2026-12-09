@@ -1,6 +1,6 @@
 {
   "name": "hebcal-web",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "description": "Hebcal server-side Node.js for www.hebcal.com",
   "repository": {
     "type": "git",
@@ -55,8 +55,8 @@
     "papaparse": "^5.7.1",
     "postcss": "^8.5.34",
     "postcss-cli": "^12.0.0",
-    "rollup": "^4.70.1",
-    "sass": "^1.108.2",
+    "rollup": "^4.70.2",
+    "sass": "^1.109.0",
     "supertest": "^7.3.2",
     "vitest": "^5.1.2"
   },
@@ -91,8 +91,8 @@
     "koa-error": "^3.2.0",
     "koa-static": "^5.0.0",
     "koa-timeout-v2": "^1.0.0",
-    "mysql2": "^3.26.1",
-    "nodemailer": "^10.6.4",
+    "mysql2": "^3.26.4",
+    "nodemailer": "^10.6.6",
     "nodemailer-html-to-text": "^3.2.0",
     "openid-client": "^6.9.1",
     "pino": "^10.4.0",
