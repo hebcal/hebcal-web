@@ -1,17 +1,26 @@
-import {insertHebDate} from './hdateEmbed.js';
-import {greg2abs} from '@hebcal/hdate/dist/esm/greg';
-import {abs2hebrew, getMonthName} from '@hebcal/hdate/dist/esm/hdateBase';
+import {insertHebDate, hebrewToday, isLeapYear} from './hdateEmbed.js';
+const monthNames = [
+  '',
+  'Nisan',
+  'Iyyar',
+  'Sivan',
+  'Tamuz',
+  'Av',
+  'Elul',
+  'Tishrei',
+  'Cheshvan',
+  'Kislev',
+  'Tevet',
+  'Sh\'vat',
+  'Adar',
+  'Adar II',
+];
 function ordinal(n) {
   const s = ['th', 'st', 'nd', 'rd'];
   const v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
-const dt = new Date();
-let abs = greg2abs(dt);
-if (dt.getHours() > 19) {
-  abs++;
-}
-const hdt = abs2hebrew(abs);
-const mname = getMonthName(hdt.mm, hdt.yy);
-const dateStr = ordinal(hdt.dd) + ' of ' + mname + ', ' + hdt.yy;
+const hd = hebrewToday();
+const mname = hd.mm === 12 && isLeapYear(hd.yy) ? 'Adar I' : monthNames[hd.mm];
+const dateStr = ordinal(hd.dd) + ' of ' + mname + ', ' + hd.yy;
 insertHebDate(dateStr);

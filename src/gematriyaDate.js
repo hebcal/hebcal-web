@@ -1,4 +1,5 @@
-import {gematriya, months, isLeapYear} from '@hebcal/hdate';
+import {gematriya} from '@hebcal/hdate/dist/esm/gematriya';
+import {months, isLeapYear} from '@hebcal/hdate/dist/esm/hdateBase';
 const ADAR_I = months.ADAR_I;
 const monthNames = [
   '',
