@@ -1,9 +1,7 @@
-import {insertHebDate} from './hdateEmbed.js';
-import {greg2abs} from '@hebcal/hdate/dist/esm/greg';
+import {insertHebDate, hebrewToday, isLeapYear} from './hdateEmbed.js';
 import {gematriya} from '@hebcal/hdate/dist/esm/gematriya';
-import {abs2hebrew, months, isLeapYear} from '@hebcal/hdate/dist/esm/hdateBase';
 
-const ADAR_I = months.ADAR_I;
+const ADAR_I = 12;
 const monthNames = [
   '',
   'ניסן',
@@ -20,12 +18,7 @@ const monthNames = [
   'אדר',
   'אדר ב׳',
 ];
-const dt = new Date();
-let abs = greg2abs(dt);
-if (dt.getHours() > 19) {
-  abs++;
-}
-const hd = abs2hebrew(abs);
+const hd = hebrewToday();
 const monthName = hd.mm === ADAR_I && isLeapYear(hd.yy) ? 'אדר א׳' : monthNames[hd.mm];
 const str = gematriya(hd.dd) + ' ' + monthName + ' ' + gematriya(hd.yy);
 insertHebDate(str);
