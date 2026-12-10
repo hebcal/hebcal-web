@@ -33,9 +33,9 @@ function makeETag(ctx, options, attrs) {
     delete etagObj[key];
   }
   // Recursively sort keys (including in nested objects) in lexicographic order
-  const str = JSON.stringify(etagObj, (k, v) =>
-    v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+  const str = JSON.stringify(etagObj, (_, v) =>
+    v && typeof v === "object" && !Array.isArray(v)
+      ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]]))
       : v
   );
   const base64String = murmur128SyncBase64(str);
