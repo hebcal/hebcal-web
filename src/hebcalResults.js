@@ -157,7 +157,7 @@ function getHebrewMonthBoundaries(hyear, hmonth) {
  */
 function splitByHebrewMonth(events) {
   const startDate = parseDate(dateOnly(events[0].dt));
-  const endDate = parseDate(dateOnly(events[events.length - 1].dt));
+  const endDate = parseDate(dateOnly(events.at(-1).dt));
 
   const startAbs = greg2abs(startDate);
   const endAbs = greg2abs(endDate);
@@ -287,7 +287,7 @@ function splitByMonth(events) {
   }
 
   const startDate = parseDate(dateOnly(events[0].dt));
-  const endDate = parseDate(dateOnly(events[events.length - 1].dt));
+  const endDate = parseDate(dateOnly(events.at(-1).dt));
   const endYear = endDate.getFullYear();
   const endMonth = endDate.getMonth();
   const months = {};
@@ -813,7 +813,7 @@ function renderPagination(months) {
         innerHTML: innerHTML,
       });
       newNode.className = 'page-item d-none d-sm-inline';
-      parentEl.insertBefore(newNode, finalChildNode);
+      finalChildNode.before(newNode);
     });
   });
   window.hebcal.paginationRendered = true;

@@ -162,7 +162,7 @@ async function extractCritical({ src, out }) {
 }
 
 for (const page of PAGES) {
-  await extractCritical(page);
+  await extractCritical(page); // NOSONAR: pages are extracted one at a time on purpose
 }
 
 console.log('\nDone.');
