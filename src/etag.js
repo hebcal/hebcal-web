@@ -32,7 +32,12 @@ function makeETag(ctx, options, attrs) {
   for (const key of utm) {
     delete etagObj[key];
   }
-  const str = JSON.stringify(etagObj, Object.keys(etagObj).sort());
+  // Recursively sort keys (including in nested objects) in lexicographic order
+  const str = JSON.stringify(etagObj, (k, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0)
+      : v
+  );
   const base64String = murmur128SyncBase64(str);
   return `W/"${base64String}"`;
 }
