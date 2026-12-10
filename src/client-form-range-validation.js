@@ -2,25 +2,26 @@
  * Enforces min/max (and real Gregorian day-of-month) on forms marked
  * with data-range-validate; included via views/partials/form-range-validation.ejs.
  */
-document.addEventListener('DOMContentLoaded', function() {
-  function checkRange(el) {
-    el.setCustomValidity('');
-    if (el.value === '') {
-      return;
-    }
-    const num = Number(el.value);
-    if (Number.isNaN(num)) {
-      return;
-    }
-    const min = el.min === '' ? null : Number(el.min);
-    const max = el.max === '' ? null : Number(el.max);
-    if ((min !== null && num < min) || (max !== null && num > max)) {
-      el.setCustomValidity(el.title || 'Please enter a value in the valid range');
-    }
+function checkRange(el) {
+  el.setCustomValidity('');
+  if (el.value === '') {
+    return;
   }
+  const num = Number(el.value);
+  if (Number.isNaN(num)) {
+    return;
+  }
+  const min = el.min === '' ? null : Number(el.min);
+  const max = el.max === '' ? null : Number(el.max);
+  if ((min !== null && num < min) || (max !== null && num > max)) {
+    el.setCustomValidity(el.title || 'Please enter a value in the valid range');
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
   const forms = document.querySelectorAll('form[data-range-validate]');
   forms.forEach(function(form) {
-    const ranged = [].slice.call(form.querySelectorAll('input[min], input[max]'));
+    const ranged = Array.from(form.querySelectorAll('input[min], input[max]'));
     // Clear any custom range error as soon as the form is edited, so a
     // corrected value can be resubmitted (setCustomValidity persists otherwise).
     form.addEventListener('input', function() {

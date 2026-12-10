@@ -90,11 +90,13 @@ function getEventsForId(query, id, startYear, numYears) {
     appendHebDate: (query.hebdate === 'on' || query.hebdate === '1'),
     includeNumber: includeAnniversaryNumber(query),
   };
-  for (let hyear = startYear; events.length < numYears; hyear++) {
+  let hyear = startYear;
+  while (events.length < numYears) {
     const ev = makeYahrzeitEvent(info, hyear, options);
     if (ev) {
       events.push(ev);
     }
+    hyear++;
   }
   return events;
 }

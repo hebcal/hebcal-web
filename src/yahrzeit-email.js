@@ -101,7 +101,7 @@ export async function yahrzeitEmailStatus(ctx) {
   ctx.type = 'application/json';
   const user = ctx.state.user;
   const calendarId = ctx.request.query.ulid;
-  if (!user || !user.email || empty(calendarId)) {
+  if (!user?.email || empty(calendarId)) {
     ctx.body = {loggedIn: Boolean(user?.email)};
     return;
   }
