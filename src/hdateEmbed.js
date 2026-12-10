@@ -18,18 +18,19 @@
  * @param {string} str
  */
 export function insertHebDate(str) {
-  const s = document.currentScript;
+  const d = document;
+  const s = d.currentScript;
   const id = s && s.getAttribute('data-target');
   const insert = () => {
-    const t = id && document.getElementById(id);
+    const t = id && d.getElementById(id);
     if (t) {
       t.textContent = str;
     } else if (s && s.parentNode) {
-      s.parentNode.insertBefore(document.createTextNode(str), s);
+      s.parentNode.insertBefore(d.createTextNode(str), s);
     }
   };
-  if (id && !document.getElementById(id) && document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', insert);
+  if (id && !d.getElementById(id) && d.readyState === 'loading') {
+    d.addEventListener('DOMContentLoaded', insert);
   } else {
     insert();
   }
