@@ -1,6 +1,7 @@
 import {readFileSync} from 'node:fs';
 import {createPrivateKey, sign as cryptoSign, randomUUID} from 'node:crypto';
 import * as oidc from 'openid-client';
+import {OAUTH_TIMEOUT_SEC, timeProviderCall} from './oauthMetrics.js';
 
 /**
  * "Sign in with Apple" using OpenID Connect (Authorization Code flow). The
@@ -23,7 +24,8 @@ import * as oidc from 'openid-client';
  *
  * Configuration comes from the INI (`hebcal.apple.oauth.*`). The OpenID
  * discovery document is fetched from Apple once and cached for the life of the
- * process.
+ * process -- at startup, via {@link prefetchAppleConfig}, so the first login
+ * after a deploy does not pay for it.
  */
 
 const ISSUER = new URL('https://appleid.apple.com');
@@ -147,24 +149,43 @@ export function makeClientSecret(iniConfig) {
  * The client authentication is a custom function rather than
  * `oidc.ClientSecretPost('...')` because Apple's "secret" expires: it has to be
  * re-minted for each token request, not frozen into the cached Configuration.
- * @param {import('koa').Context} ctx
+ * The timeout passed to discovery also becomes the Configuration's timeout for
+ * the token exchange.
+ * @param {Object<string,string>} iniConfig
  * @return {Promise<oidc.Configuration>}
  */
-function getConfig(ctx) {
+function getConfig(iniConfig) {
   if (configPromise === null) {
-    const iniConfig = ctx.iniConfig;
     const clientId = iniConfig['hebcal.apple.oauth.client_id'];
     const clientAuth = (_as, client, body) => {
       body.set('client_id', client.client_id);
       body.set('client_secret', makeClientSecret(iniConfig));
     };
-    configPromise = oidc.discovery(ISSUER, clientId, {}, clientAuth)
+    configPromise = timeProviderCall('apple', 'discovery', () =>
+      oidc.discovery(ISSUER, clientId, {}, clientAuth,
+          {timeout: OAUTH_TIMEOUT_SEC}))
         .catch((err) => {
           configPromise = null; // allow retry on the next request
           throw err;
         });
   }
   return configPromise;
+}
+
+/**
+ * Fetch and cache the discovery document at startup, so the first /login/apple
+ * after a restart does not wait on it. A failure is only logged: the next
+ * login simply retries.
+ * @param {Object<string,string>} iniConfig
+ * @param {import('pino').Logger} logger
+ * @return {Promise<void>}
+ */
+export async function prefetchAppleConfig(iniConfig, logger) {
+  try {
+    await getConfig(iniConfig);
+  } catch (err) {
+    logger.warn(err, 'Apple OIDC discovery prefetch failed');
+  }
 }
 
 /**
@@ -181,7 +202,7 @@ function getConfig(ctx) {
  * @return {Promise<{url: string, txn: {state: string, nonce: string, redirect_uri: string}}>}
  */
 export async function beginAppleLogin(ctx) {
-  const config = await getConfig(ctx);
+  const config = await getConfig(ctx.iniConfig);
   const state = oidc.randomState();
   const nonce = oidc.randomNonce();
   // Compute once and carry it in the transaction: the token exchange in the
@@ -245,12 +266,13 @@ export function parseAppleUserField(userField) {
  * @return {Promise<{sub: string, email: string, emailVerified: boolean, isPrivateEmail: boolean, name: string|undefined}>}
  */
 export async function completeAppleLogin(ctx, currentUrl, txn) {
-  const config = await getConfig(ctx);
-  const tokens = await oidc.authorizationCodeGrant(config, currentUrl, {
-    expectedState: txn.state,
-    expectedNonce: txn.nonce,
-    idTokenExpected: true,
-  });
+  const config = await getConfig(ctx.iniConfig);
+  const tokens = await timeProviderCall('apple', 'token', () =>
+    oidc.authorizationCodeGrant(config, currentUrl, {
+      expectedState: txn.state,
+      expectedNonce: txn.nonce,
+      idTokenExpected: true,
+    }));
   const claims = tokens.claims();
   if (!claims || typeof claims.sub !== 'string') {
     throw new Error('Apple did not return an OpenID subject');

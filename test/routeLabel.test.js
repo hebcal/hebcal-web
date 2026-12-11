@@ -3,7 +3,8 @@ import {routeLabel} from '../src/app-common.js';
 
 const www = new Set([
   '/', 'converter', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
-  'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'email',
+  'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'login',
+  'login/google', 'login/apple', 'email',
 ]);
 
 describe('routeLabel', () => {
@@ -36,6 +37,16 @@ describe('routeLabel', () => {
     expect(routeLabel('/shabbat/browse/united-states.xml', www))
         .toBe('/shabbat/browse');
     expect(routeLabel('/shabbat/browsex', www)).toBe('/shabbat');
+  });
+  it('splits each OAuth provider out of /login', () => {
+    expect(routeLabel('/login', www)).toBe('/login');
+    expect(routeLabel('/login?next=%2Faccount', www)).toBe('/login');
+    expect(routeLabel('/login/google?next=%2Femail', www)).toBe('/login/google');
+    expect(routeLabel('/login/google/callback?code=x&state=y', www))
+        .toBe('/login/google');
+    expect(routeLabel('/login/apple', www)).toBe('/login/apple');
+    expect(routeLabel('/login/apple/callback', www)).toBe('/login/apple');
+    expect(routeLabel('/login/other', www)).toBe('/login');
   });
 });
 

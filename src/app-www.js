@@ -21,8 +21,8 @@ import {loadSession} from './session.js';
 import {markdownErrors} from './agentDiscovery.js';
 import {rateLimitHeaders} from './rateLimit.js';
 import {noCacheOnServerError} from './cacheControl.js';
-import {isGoogleLoginConfigured} from './oauthGoogle.js';
-import {isAppleLoginConfigured} from './oauthApple.js';
+import {isGoogleLoginConfigured, prefetchGoogleConfig} from './oauthGoogle.js';
+import {isAppleLoginConfigured, prefetchAppleConfig} from './oauthApple.js';
 import '@hebcal/locales';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -41,11 +41,16 @@ useBackendHostname(app);
 // for /shabbat/browse and /login, whose P99 lands between 250ms and 1s even
 // though under 0.03% of all requests do. 1s and 10s are kept so a stall still
 // lands in a finite bucket and P99 stays computable.
+//
+// "login/google" and "login/apple" split each provider's start and callback
+// (which wait on a round trip to Google or Apple, typically 150-250ms) from
+// the /login page itself, which renders in a couple of ms. The outbound
+// requests alone are in oauth_provider_request_duration_seconds.
 useObservability(app, {
   routeSegments: new Set([
     '/', 'converter', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
     'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'login',
-    'email',
+    'login/google', 'login/apple', 'email',
   ]),
   latencyBuckets: [0.001, 0.0025, 0.005, 0.01, 0.015, 0.02, 0.025,
     0.03, 0.05, 0.075, 0.1, 0.15, 0.25, 0.5, 1, 2.5, 10],
@@ -343,4 +348,14 @@ export {app};
 // Only start server if this file is run directly (not imported)
 if (import.meta.url === `file://${process.argv[1]}`) {
   startServer(app, 8080);
+  // Warm the OIDC discovery caches so the first sign-in after a deploy does not
+  // wait on an extra round trip to Google or Apple. Not awaited: a failure is
+  // logged and the next login retries.
+  const {iniConfig, logger} = app.context;
+  if (isGoogleLoginConfigured(iniConfig)) {
+    prefetchGoogleConfig(iniConfig, logger);
+  }
+  if (isAppleLoginConfigured(iniConfig)) {
+    prefetchAppleConfig(iniConfig, logger);
+  }
 }
