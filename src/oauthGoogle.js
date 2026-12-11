@@ -1,4 +1,5 @@
 import * as oidc from 'openid-client';
+import {OAUTH_TIMEOUT_SEC, timeProviderCall} from './oauthMetrics.js';
 
 /**
  * "Sign in with Google" using OpenID Connect (Authorization Code flow with
@@ -8,7 +9,8 @@ import * as oidc from 'openid-client';
  *
  * Configuration comes from the INI (`hebcal.google.oauth.*`). The OpenID
  * discovery document is fetched from Google once and cached for the life of
- * the process.
+ * the process -- at startup, via {@link prefetchGoogleConfig}, so the first
+ * login after a deploy does not pay for it.
  */
 
 const ISSUER = new URL('https://accounts.google.com');
@@ -58,7 +60,8 @@ export function googleRedirectUri(ctx) {
 /**
  * Lazily discover Google's OIDC endpoints and build a client Configuration.
  * Cached across requests; on a discovery failure the cache is cleared so a
- * later request can retry.
+ * later request can retry. The timeout passed to discovery also becomes the
+ * Configuration's timeout for the token exchange.
  * @param {import('koa').Context} ctx
  * @return {Promise<oidc.Configuration>}
  */
@@ -66,13 +69,30 @@ function getConfig(ctx) {
   if (configPromise === null) {
     const clientId = ctx.iniConfig['hebcal.google.oauth.client_id'];
     const clientSecret = ctx.iniConfig['hebcal.google.oauth.client_secret'];
-    configPromise = oidc.discovery(ISSUER, clientId, clientSecret)
+    configPromise = timeProviderCall('google', 'discovery', () =>
+      oidc.discovery(ISSUER, clientId, clientSecret, undefined,
+          {timeout: OAUTH_TIMEOUT_SEC}))
         .catch((err) => {
           configPromise = null; // allow retry on the next request
           throw err;
         });
   }
   return configPromise;
+}
+
+/**
+ * Fetch and cache the discovery document at startup, so the first
+ * /login/google after a restart does not wait on it. A failure is only
+ * logged: the next login simply retries.
+ * @param {import('koa').Context} ctx the app's context (`app.context`)
+ * @return {Promise<void>}
+ */
+export async function prefetchGoogleConfig(ctx) {
+  try {
+    await getConfig(ctx);
+  } catch (err) {
+    ctx.logger.warn(err, 'Google OIDC discovery prefetch failed');
+  }
 }
 
 /**
@@ -113,12 +133,13 @@ export async function beginGoogleLogin(ctx) {
  */
 export async function completeGoogleLogin(ctx, currentUrl, txn) {
   const config = await getConfig(ctx);
-  const tokens = await oidc.authorizationCodeGrant(config, currentUrl, {
-    pkceCodeVerifier: txn.code_verifier,
-    expectedState: txn.state,
-    expectedNonce: txn.nonce,
-    idTokenExpected: true,
-  });
+  const tokens = await timeProviderCall('google', 'token', () =>
+    oidc.authorizationCodeGrant(config, currentUrl, {
+      pkceCodeVerifier: txn.code_verifier,
+      expectedState: txn.state,
+      expectedNonce: txn.nonce,
+      idTokenExpected: true,
+    }));
   const claims = tokens.claims();
   if (!claims || typeof claims.sub !== 'string') {
     throw new Error('Google did not return an OpenID subject');

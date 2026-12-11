@@ -43,6 +43,23 @@ both must be registered on the OAuth client), otherwise uses the configured
 `redirect_uri` (default www.hebcal.com). The chosen URI is recorded in the
 signed transaction cookie so the token exchange uses the same value.
 
+## Latency and metrics
+
+The provider callbacks are the only slow part of login: each makes one
+outbound token exchange to Google or Apple (typically 150-250ms), and the first
+start after a restart would also pay for OIDC discovery. So:
+
+- `app-www.js` prefetches each configured provider's discovery document at
+  startup (`prefetchGoogleConfig()` / `prefetchAppleConfig()`); a failure is
+  logged and the next login retries.
+- Every provider request has a 5s timeout (`OAUTH_TIMEOUT_SEC` in
+  `oauthMetrics.js`, passed to `discovery()` and inherited by the token
+  exchange), well inside the 8s `useTimeout()`.
+- `oauth_provider_request_duration_seconds{provider,op,outcome}` times those
+  outbound requests (`op` is `discovery` or `token`), and the `route` labels
+  `/login/google` and `/login/apple` keep the callbacks apart from the
+  `/login` page.
+
 ## Cache safety: the navbar
 
 Never render "signed in as…" server-side: a cached anonymous copy would leak
