@@ -151,11 +151,12 @@ export function makeClientSecret(iniConfig) {
  * re-minted for each token request, not frozen into the cached Configuration.
  * The timeout passed to discovery also becomes the Configuration's timeout for
  * the token exchange.
- * @param {Object<string,string>} iniConfig
+ * @param {import('koa').Context} ctx
  * @return {Promise<oidc.Configuration>}
  */
-function getConfig(iniConfig) {
+function getConfig(ctx) {
   if (configPromise === null) {
+    const iniConfig = ctx.iniConfig;
     const clientId = iniConfig['hebcal.apple.oauth.client_id'];
     const clientAuth = (_as, client, body) => {
       body.set('client_id', client.client_id);
@@ -176,15 +177,14 @@ function getConfig(iniConfig) {
  * Fetch and cache the discovery document at startup, so the first /login/apple
  * after a restart does not wait on it. A failure is only logged: the next
  * login simply retries.
- * @param {Object<string,string>} iniConfig
- * @param {import('pino').Logger} logger
+ * @param {import('koa').Context} ctx the app's context (`app.context`)
  * @return {Promise<void>}
  */
-export async function prefetchAppleConfig(iniConfig, logger) {
+export async function prefetchAppleConfig(ctx) {
   try {
-    await getConfig(iniConfig);
+    await getConfig(ctx);
   } catch (err) {
-    logger.warn(err, 'Apple OIDC discovery prefetch failed');
+    ctx.logger.warn(err, 'Apple OIDC discovery prefetch failed');
   }
 }
 
@@ -202,7 +202,7 @@ export async function prefetchAppleConfig(iniConfig, logger) {
  * @return {Promise<{url: string, txn: {state: string, nonce: string, redirect_uri: string}}>}
  */
 export async function beginAppleLogin(ctx) {
-  const config = await getConfig(ctx.iniConfig);
+  const config = await getConfig(ctx);
   const state = oidc.randomState();
   const nonce = oidc.randomNonce();
   // Compute once and carry it in the transaction: the token exchange in the
@@ -266,7 +266,7 @@ export function parseAppleUserField(userField) {
  * @return {Promise<{sub: string, email: string, emailVerified: boolean, isPrivateEmail: boolean, name: string|undefined}>}
  */
 export async function completeAppleLogin(ctx, currentUrl, txn) {
-  const config = await getConfig(ctx.iniConfig);
+  const config = await getConfig(ctx);
   const tokens = await timeProviderCall('apple', 'token', () =>
     oidc.authorizationCodeGrant(config, currentUrl, {
       expectedState: txn.state,

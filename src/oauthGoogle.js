@@ -62,13 +62,13 @@ export function googleRedirectUri(ctx) {
  * Cached across requests; on a discovery failure the cache is cleared so a
  * later request can retry. The timeout passed to discovery also becomes the
  * Configuration's timeout for the token exchange.
- * @param {Object<string,string>} iniConfig
+ * @param {import('koa').Context} ctx
  * @return {Promise<oidc.Configuration>}
  */
-function getConfig(iniConfig) {
+function getConfig(ctx) {
   if (configPromise === null) {
-    const clientId = iniConfig['hebcal.google.oauth.client_id'];
-    const clientSecret = iniConfig['hebcal.google.oauth.client_secret'];
+    const clientId = ctx.iniConfig['hebcal.google.oauth.client_id'];
+    const clientSecret = ctx.iniConfig['hebcal.google.oauth.client_secret'];
     configPromise = timeProviderCall('google', 'discovery', () =>
       oidc.discovery(ISSUER, clientId, clientSecret, undefined,
           {timeout: OAUTH_TIMEOUT_SEC}))
@@ -84,15 +84,14 @@ function getConfig(iniConfig) {
  * Fetch and cache the discovery document at startup, so the first
  * /login/google after a restart does not wait on it. A failure is only
  * logged: the next login simply retries.
- * @param {Object<string,string>} iniConfig
- * @param {import('pino').Logger} logger
+ * @param {import('koa').Context} ctx the app's context (`app.context`)
  * @return {Promise<void>}
  */
-export async function prefetchGoogleConfig(iniConfig, logger) {
+export async function prefetchGoogleConfig(ctx) {
   try {
-    await getConfig(iniConfig);
+    await getConfig(ctx);
   } catch (err) {
-    logger.warn(err, 'Google OIDC discovery prefetch failed');
+    ctx.logger.warn(err, 'Google OIDC discovery prefetch failed');
   }
 }
 
@@ -105,7 +104,7 @@ export async function prefetchGoogleConfig(iniConfig, logger) {
  * @return {Promise<{url: string, txn: {code_verifier: string, state: string, nonce: string, redirect_uri: string}}>}
  */
 export async function beginGoogleLogin(ctx) {
-  const config = await getConfig(ctx.iniConfig);
+  const config = await getConfig(ctx);
   const code_verifier = oidc.randomPKCECodeVerifier();
   const code_challenge = await oidc.calculatePKCECodeChallenge(code_verifier);
   const state = oidc.randomState();
@@ -133,7 +132,7 @@ export async function beginGoogleLogin(ctx) {
  * @return {Promise<{sub: string, email: string, emailVerified: boolean, name: string|undefined}>}
  */
 export async function completeGoogleLogin(ctx, currentUrl, txn) {
-  const config = await getConfig(ctx.iniConfig);
+  const config = await getConfig(ctx);
   const tokens = await timeProviderCall('google', 'token', () =>
     oidc.authorizationCodeGrant(config, currentUrl, {
       pkceCodeVerifier: txn.code_verifier,

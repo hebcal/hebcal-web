@@ -351,11 +351,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // Warm the OIDC discovery caches so the first sign-in after a deploy does not
   // wait on an extra round trip to Google or Apple. Not awaited: a failure is
   // logged and the next login retries.
-  const {iniConfig, logger} = app.context;
-  if (isGoogleLoginConfigured(iniConfig)) {
-    prefetchGoogleConfig(iniConfig, logger);
+  if (isGoogleLoginConfigured(app.context.iniConfig)) {
+    prefetchGoogleConfig(app.context);
   }
-  if (isAppleLoginConfigured(iniConfig)) {
-    prefetchAppleConfig(iniConfig, logger);
+  if (isAppleLoginConfigured(app.context.iniConfig)) {
+    prefetchAppleConfig(app.context);
   }
 }

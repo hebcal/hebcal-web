@@ -52,7 +52,7 @@ describe('OIDC discovery prefetch', () => {
   it('passes the provider timeout to discovery, caches, and retries after a failure', async () => {
     const logger = {warn: vi.fn()};
     vi.mocked(oidc.discovery).mockRejectedValueOnce(new Error('unreachable'));
-    await prefetchGoogleConfig(googleIni, logger);
+    await prefetchGoogleConfig({iniConfig: googleIni, logger});
     expect(logger.warn).toHaveBeenCalledOnce();
     expect(vi.mocked(oidc.discovery).mock.calls[0][4])
         .toEqual({timeout: OAUTH_TIMEOUT_SEC});
@@ -65,7 +65,7 @@ describe('OIDC discovery prefetch', () => {
           authorization_endpoint: 'https://accounts.google.com/o/oauth2/v2/auth'},
         'id', 'secret');
     vi.mocked(oidc.discovery).mockResolvedValueOnce(config);
-    await prefetchGoogleConfig(googleIni, logger);
+    await prefetchGoogleConfig({iniConfig: googleIni, logger});
     expect(oidc.discovery).toHaveBeenCalledTimes(2);
     const ctx = {host: 'www.hebcal.com', protocol: 'https', iniConfig: googleIni};
     const {url} = await beginGoogleLogin(ctx);
@@ -76,7 +76,7 @@ describe('OIDC discovery prefetch', () => {
   it('never rejects for Apple either', async () => {
     const logger = {warn: vi.fn()};
     vi.mocked(oidc.discovery).mockRejectedValueOnce(new Error('unreachable'));
-    await expect(prefetchAppleConfig({}, logger)).resolves.toBeUndefined();
+    await expect(prefetchAppleConfig({iniConfig: {}, logger})).resolves.toBeUndefined();
     expect(logger.warn).toHaveBeenCalledOnce();
     expect(vi.mocked(oidc.discovery).mock.calls[0][4])
         .toEqual({timeout: OAUTH_TIMEOUT_SEC});
