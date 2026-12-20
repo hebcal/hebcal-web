@@ -40,7 +40,7 @@ describe('HTTP Method Restrictions', () => {
 
   it('should allow POST on /converter', async () => {
     const response = await request(server)
-        .post('/converter?hy=5786&hm=Av&hd=3&h2g=1&strict=1&gs=off');
+        .post('/converter?hy=5786&hm=Av&hd=3&h2g=1&gs=off');
     expect(response.status).toBe(200);
     expect(response.type).toContain('html');
   });

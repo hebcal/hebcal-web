@@ -73,10 +73,11 @@ describe('Converter Routes', () => {
     }
   });
 
-  it('should return 400 for a strict date range without cfg=json', async () => {
+  it('should return 400 for a date range without cfg=json', async () => {
     const response = await request(server)
-        .get('/converter?start=2022-09-21&end=2022-09-26&strict=1');
+        .get('/converter?start=2022-09-21&end=2022-09-26');
     expect(response.status).toBe(400);
+    expect(response.text).toContain('Date range conversion is only available with cfg=json');
   });
 });
 

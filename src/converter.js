@@ -60,10 +60,6 @@ export async function hebrewDateConverter(ctx) {
   try {
     props = parseConverterQuery(ctx);
   } catch (err) {
-    if (q.strict === '1') {
-      const status = err.status || 400;
-      ctx.throw(status, err);
-    }
     props = g2h(now, false, true);
     props.message = err.message;
   }
@@ -332,7 +328,6 @@ function makeProperties(ctx, props) {
   const hdate = props.hdate;
   const hdateStr = hdate.render(lg);
   const il = Boolean(query.i === 'on');
-  const events = getEvents(hdate, il);
   const gm = dt.getMonth() + 1;
   const gd = dt.getDate();
   const hy = hdate.getFullYear();
@@ -350,7 +345,6 @@ function makeProperties(ctx, props) {
   return {
     message: props.message,
     noCache: Boolean(props.noCache),
-    events,
     dateItems: makeDiasporaIsraelItems(ctx, hdate),
     hdateStr,
     gdateStr: d.format('MMMM D, ') + gyStr,
@@ -375,7 +369,6 @@ function makeProperties(ctx, props) {
     hleap: hdate.isLeapYear(),
     il,
     locale,
-    lg,
   };
 }
 
@@ -523,19 +516,12 @@ function parseConverterQuery(ctx) {
   if (!empty(query.start) && !empty(query.end)) {
     ctx.throw(400, RANGE_NOT_SUPPORTED);
   }
-  if (isset(query.h2g) && query.strict === '1') {
-    for (const param of ['hy', 'hm', 'hd']) {
-      if (empty(query[param])) {
-        ctx.throw(400, `Missing parameter '${param}' for conversion from Hebrew to Gregorian`);
-      }
-    }
-  }
   if (isset(query.h2g)) {
     if (empty(query.ndays) && empty(query.hy) && empty(query.hm) && empty(query.hd)) {
       return g2h(ctx.state.now, false, true);
     }
     // ndays produced a date range (old cfg=json batch mode); reject before
-    // validating hy/hm/hd so this message wins over a "missing param" 400.
+    // validating hy/hm/hd so this message wins over a missing-param error.
     if (!empty(query.ndays)) {
       ctx.throw(400, RANGE_NOT_SUPPORTED);
     }
@@ -547,17 +533,6 @@ function parseConverterQuery(ctx) {
       ctx.throw(400, `Gregorian year cannot be greater than 9999: ${gy}`);
     }
     return {type: 'h2g', dt, hdate, gs: false};
-  }
-  if (isset(query.g2h) && query.strict === '1') {
-    if (isset(query.date)) {
-      isoDateStringToDate(query.date); // throws if invalid
-    } else {
-      for (const param of ['gy', 'gm', 'gd']) {
-        if (empty(query[param])) {
-          ctx.throw(400, `Missing parameter '${param}' for conversion from Gregorian to Hebrew`);
-        }
-      }
-    }
   }
   const gs = query.gs === 'on' || query.gs === '1';
   if (!empty(query.date)) {
