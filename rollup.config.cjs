@@ -1,5 +1,4 @@
 const {nodeResolve} = require('@rollup/plugin-node-resolve');
-const commonjs = require('@rollup/plugin-commonjs');
 const terser = require('@rollup/plugin-terser');
 const pkg = require('./package.json');
 
@@ -191,7 +190,6 @@ module.exports = [
         browser: true,
         preferBuiltins: false,
       }),
-      commonjs(),
     ],
   },
   {
