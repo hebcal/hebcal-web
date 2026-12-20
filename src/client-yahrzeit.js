@@ -4,7 +4,8 @@ import {dsvFormat} from 'd3-dsv';
 // eslint-disable-next-line spaced-comment
 /*! hebcal client-yahrzeit.js */
 document.addEventListener('DOMContentLoaded', function() {
-const mainFormEl = document.getElementById('f3');
+const byId = (id) => document.getElementById(id);
+const mainFormEl = byId('f3');
 let count=mainFormEl.dataset.count;
 function getCurrentCount() {
   return count;
@@ -17,21 +18,21 @@ function getCurrentCount() {
 // A token replace (rather than cloning and walking attributes) is used because
 // the index appears in both attributes and a text node (the "N." row label),
 // and the ids are irregular (del-N, sN-0), so one string pass is simplest.
-const rowTmpl = document.getElementById('yahrzeit-row-tmpl');
+const rowTmpl = byId('yahrzeit-row-tmpl');
 
 function addNewRow() {
   const n = ++count;
   const holder = document.createElement('div');
   holder.innerHTML = rowTmpl.innerHTML.replaceAll('__IDX__', n);
   const newNode = holder.firstElementChild;
-  const parentDiv = document.getElementById('rows');
+  const parentDiv = byId('rows');
   parentDiv.insertBefore(newNode, null);
-  const delBtn = document.getElementById('del-'+n);
+  const delBtn = byId('del-'+n);
   clickToDelete(delBtn);
   return n;
 }
 
-document.getElementById('newrow').addEventListener('click', function() {
+byId('newrow').addEventListener('click', function() {
   addNewRow();
   return false;
 });
@@ -39,7 +40,7 @@ document.getElementById('newrow').addEventListener('click', function() {
 // Keep a spare blank row at the bottom: when the user focuses the Name, Day
 // or Year field of the final row, append another blank row. One delegated
 // focusin listener on #rows also covers rows added later by addNewRow().
-const rowsEl = document.getElementById('rows');
+const rowsEl = byId('rows');
 rowsEl.addEventListener('focusin', function(event) {
   const el = event.target;
   if (!/^[ndy]\d+$/.test(el.id)) {
@@ -52,9 +53,9 @@ rowsEl.addEventListener('focusin', function(event) {
   }
 });
 
-const checkbox = document.getElementById('yizkor');
-const radio0 = document.getElementById('i0');
-const radio1 = document.getElementById('i1');
+const checkbox = byId('yizkor');
+const radio0 = byId('i0');
+const radio1 = byId('i1');
 checkbox.addEventListener('change', () => {
   radio0.disabled = !checkbox.checked;
   radio1.disabled = !checkbox.checked;
@@ -63,7 +64,7 @@ checkbox.addEventListener('change', () => {
 function clickToDelete(el) {
   const num = el.id.substring(4);
   el.addEventListener('click', function() {
-    const node = document.getElementById('row' + num);
+    const node = byId('row' + num);
     node.innerHTML = '<div class="row mb-3 align-items-center mt-1">'+
       '<div class="col-auto"><span class="text-danger lead">Deleted.</span></div>'+
       '<div class="col-auto"><span class="text-burgundy">Click “Update Calendar” to save changes.</span></div>'+
@@ -75,7 +76,7 @@ delBtns.forEach(clickToDelete);
 
 const now = new Date();
 const maxYear = now.getFullYear() + 100;
-const tzoEl = document.getElementById('tzo');
+const tzoEl = byId('tzo');
 if (tzoEl) {
   const feb15 = new Date();
   feb15.setDate(15);
@@ -136,6 +137,13 @@ mainFormEl.addEventListener('submit', function(event) {
   }
 }, false);
 
+const ANNIVERSARY_TYPES = {
+  y: 'Yahrzeit',
+  b: 'Birthday',
+  a: 'Anniversary',
+  o: 'Other',
+};
+
 function processRow(row) {
   const parts = row[0].trim().split('/');
   const mm = Number.parseInt(parts[0], 10);
@@ -145,41 +153,30 @@ function processRow(row) {
     return false;
   }
   let n = getCurrentCount();
-  if (!document.getElementById('y'+n) || !document.getElementById('m'+n) || !document.getElementById('d'+n)) {
+  // Row fields have ids like y3, m3, d3, n3, t3, s3-0
+  const field = (prefix) => byId(prefix + n);
+  const y = field('y');
+  const m = field('m');
+  const d = field('d');
+  // Fill the last row if it exists and isn't already filled in; else add one
+  if (!y || !m || !d || (y.value && m.value && d.value)) {
     n = addNewRow();
   }
-  if (document.getElementById('y'+n).value &&
-      document.getElementById('m'+n).value &&
-      document.getElementById('d'+n).value) {
-    n = addNewRow();
-  }
-  document.getElementById('d'+n).value = ''+dd;
-  document.getElementById('m'+n).value = ''+mm;
-  document.getElementById('y'+n).value = ''+yy;
+  field('d').value = ''+dd;
+  field('m').value = ''+mm;
+  field('y').value = ''+yy;
   if (typeof row[1] === 'string') {
-    const name = row[1].trim();
-    document.getElementById('n'+n).value = name;
+    field('n').value = row[1].trim();
   }
   if (typeof row[2] === 'string' && row[2].trim().toLowerCase() === 'true') {
-    document.getElementById('s'+n+'-0').checked = false;
-    document.getElementById('s'+n+'-1').checked = true;
+    byId('s'+n+'-0').checked = false;
+    byId('s'+n+'-1').checked = true;
   }
   if (typeof row[3] === 'string') {
-    const typ = row[3].trim().toLowerCase();
-    const el = document.getElementById('t'+n);
-    switch (typ[0]) {
-      case 'y':
-        el.value = 'Yahrzeit';
-        break;
-      case 'b':
-        el.value = 'Birthday';
-        break;
-      case 'a':
-        el.value = 'Anniversary';
-        break;
-      case 'o':
-        el.value = 'Other';
-        break;
+    // Match on first letter, so "birthday", "Birth", "b" all work
+    const typ = ANNIVERSARY_TYPES[row[3].trim().toLowerCase()[0]];
+    if (typ) {
+      field('t').value = typ;
     }
   }
   addNewRow();
@@ -208,14 +205,14 @@ function parseCsv(text) {
   }
   return dsvFormat(delim).parseRows(text);
 }
-const formFileEl = document.getElementById('formFile');
-const formEl = document.getElementById('import-form');
+const formFileEl = byId('formFile');
+const formEl = byId('import-form');
 formEl.addEventListener('submit', function(event) {
   event.preventDefault();
   event.stopPropagation();
-  const nofileAlertEl = document.getElementById('nofile-alert');
-  const badimportAlertEl = document.getElementById('badimport-alert');
-  const successAlertEl = document.getElementById('success-alert');
+  const nofileAlertEl = byId('nofile-alert');
+  const badimportAlertEl = byId('badimport-alert');
+  const successAlertEl = byId('success-alert');
   const _paq = window._paq = window._paq || [];
   if (formFileEl.files.length == 0) {
     nofileAlertEl.hidden = false;
@@ -239,8 +236,8 @@ formEl.addEventListener('submit', function(event) {
         }
       }
       if (numOK) {
-        document.getElementById('success-numrecords').textContent = numOK;
-        document.getElementById('success-filename').textContent = file.name;
+        byId('success-numrecords').textContent = numOK;
+        byId('success-filename').textContent = file.name;
         successAlertEl.hidden = false;
         _paq.push(['trackEvent', 'Upload', 'csv-import', file.name, numOK]);
       } else {
