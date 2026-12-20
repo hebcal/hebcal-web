@@ -193,7 +193,10 @@ function processRow(row) {
  * @return {string[][]}
  */
 function parseCsv(text) {
-  const firstLine = text.slice(0, text.search(/[\r\n]|$/));
+  // Drop quoted fields (including "" escapes) so that a delimiter
+  // inside quotes isn't counted
+  const unquoted = text.slice(0, 4096).replace(/"[^"]*"/g, '');
+  const firstLine = unquoted.slice(0, unquoted.search(/[\r\n]|$/));
   let delim = ',';
   let max = firstLine.split(',').length;
   for (const d of [';', '\t', '|']) {
