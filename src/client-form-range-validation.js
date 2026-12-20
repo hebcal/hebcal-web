@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function() {
   }
   const forms = document.querySelectorAll('form[data-range-validate]');
   forms.forEach(function(form) {
-    const ranged = [].slice.call(form.querySelectorAll('input[min], input[max]'));
+    const ranged = Array.from(form.querySelectorAll('input[min], input[max]'));
     // Clear any custom range error as soon as the form is edited, so a
     // corrected value can be resubmitted (setCustomValidity persists otherwise).
     form.addEventListener('input', function() {

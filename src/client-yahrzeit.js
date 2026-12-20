@@ -70,7 +70,7 @@ function clickToDelete(el) {
       '</div>';
   });
 }
-const delBtns = [].slice.call(document.querySelectorAll('button.del'));
+const delBtns = Array.from(document.querySelectorAll('button.del'));
 delBtns.forEach(clickToDelete);
 
 const now = new Date();
@@ -105,7 +105,7 @@ mainFormEl.addEventListener('submit', function(event) {
       return true;
     }
   }
-  const allInputs = [].slice.call(mainFormEl.querySelectorAll('input'));
+  const allInputs = Array.from(mainFormEl.querySelectorAll('input'));
   const dayNumberInputs = allInputs.filter((el) => /^d\d+$/.test(el.id));
   dayNumberInputs.forEach((el) => checkNumber(el, event, 1, 31));
   const yearInputs = allInputs.filter((el) => /^y\d+$/.test(el.id));
