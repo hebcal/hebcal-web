@@ -1,5 +1,5 @@
 /* eslint-disable indent */
-import Papa from 'papaparse';
+import {dsvFormat} from 'd3-dsv';
 
 // eslint-disable-next-line spaced-comment
 /*! hebcal client-yahrzeit.js */
@@ -160,7 +160,7 @@ function processRow(row) {
     const name = row[1].trim();
     document.getElementById('n'+n).value = name;
   }
-  if (typeof row[2] === 'boolean' && row[2]) {
+  if (typeof row[2] === 'string' && row[2].trim().toLowerCase() === 'true') {
     document.getElementById('s'+n+'-0').checked = false;
     document.getElementById('s'+n+'-1').checked = true;
   }
@@ -185,6 +185,26 @@ function processRow(row) {
   addNewRow();
   return true;
 }
+/**
+ * Parses CSV text into an array of rows (arrays of strings).
+ * Guesses the delimiter from the first line, so that semicolon-
+ * or tab-separated exports (e.g. European Excel) also work.
+ * @param {string} text
+ * @return {string[][]}
+ */
+function parseCsv(text) {
+  const firstLine = text.slice(0, text.search(/[\r\n]|$/));
+  let delim = ',';
+  let max = firstLine.split(',').length;
+  for (const d of [';', '\t', '|']) {
+    const n = firstLine.split(d).length;
+    if (n > max) {
+      max = n;
+      delim = d;
+    }
+  }
+  return dsvFormat(delim).parseRows(text);
+}
 const formFileEl = document.getElementById('formFile');
 const formEl = document.getElementById('import-form');
 formEl.addEventListener('submit', function(event) {
@@ -204,31 +224,29 @@ formEl.addEventListener('submit', function(event) {
     badimportAlertEl.hidden = true;
     successAlertEl.hidden = true;
     const file = formFileEl.files[0];
-    Papa.parse(file, {
-      dynamicTyping: true,
-      error: function(err, file, inputElem, reason) {
-        _paq.push(['trackEvent', 'Interaction', 'csv-error', file.name, 0]);
-      },
-      complete: function(results) {
-        let numOK = 0;
-        for (const row of results.data) {
-          if (typeof row[0] === 'string') {
-            const ok = processRow(row);
-            if (ok) {
-              numOK++;
-            }
+    file.text().then(function(text) {
+      const rows = parseCsv(text);
+      let numOK = 0;
+      for (const row of rows) {
+        if (typeof row[0] === 'string') {
+          const ok = processRow(row);
+          if (ok) {
+            numOK++;
           }
         }
-        if (numOK) {
-          document.getElementById('success-numrecords').textContent = numOK;
-          document.getElementById('success-filename').textContent = file.name;
-          successAlertEl.hidden = false;
-          _paq.push(['trackEvent', 'Upload', 'csv-import', file.name, numOK]);
-        } else {
-          badimportAlertEl.hidden = false;
-          _paq.push(['trackEvent', 'Interaction', 'csv-fail', file.name, 0]);
-        }
-      },
+      }
+      if (numOK) {
+        document.getElementById('success-numrecords').textContent = numOK;
+        document.getElementById('success-filename').textContent = file.name;
+        successAlertEl.hidden = false;
+        _paq.push(['trackEvent', 'Upload', 'csv-import', file.name, numOK]);
+      } else {
+        badimportAlertEl.hidden = false;
+        _paq.push(['trackEvent', 'Interaction', 'csv-fail', file.name, 0]);
+      }
+    }, function() {
+      badimportAlertEl.hidden = false;
+      _paq.push(['trackEvent', 'Interaction', 'csv-error', file.name, 0]);
     });
   }
 });
