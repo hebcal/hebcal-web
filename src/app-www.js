@@ -352,9 +352,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // wait on an extra round trip to Google or Apple. Not awaited: a failure is
   // logged and the next login retries.
   if (isGoogleLoginConfigured(app.context.iniConfig)) {
-    prefetchGoogleConfig(app.context);
+    void prefetchGoogleConfig(app.context);
   }
   if (isAppleLoginConfigured(app.context.iniConfig)) {
-    prefetchAppleConfig(app.context);
+    void prefetchAppleConfig(app.context);
   }
 }
