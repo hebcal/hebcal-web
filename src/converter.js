@@ -1,4 +1,4 @@
-import {HDate, calendar, Event, ParshaEvent, Locale, months,
+import {HDate, Event, ParshaEvent, MoladEvent, Locale, months,
   greg, getHolidaysOnDate, getSedra, holidayDesc as hdesc} from '@hebcal/core';
 import dayjs from 'dayjs';
 import {checkFreshETag} from './etag.js';
@@ -436,21 +436,36 @@ function getEvents(hdate, il) {
   if (hdate.abs() < -479441) {
     return [];
   }
-  let events = calendar({
-    start: hdate,
-    end: hdate,
-    il,
-    yomKippurKatan: false,
-    shabbatMevarchim: true,
-    molad: true,
-  });
-  events = events.filter((ev) => ev.getDesc() !== hdesc.CHANUKAH_1_CANDLE);
+  const holidays = getHolidaysOnDate(hdate, il) || [];
+  let events = holidays.filter((ev) => ev.getDesc() !== hdesc.CHANUKAH_1_CANDLE &&
+    !ev.hasAnyFlag('YOM_KIPPUR_KATAN', 'BEHAB'));
+  const moladEv = makeMoladEvent(hdate);
+  if (moladEv) {
+    events.push(moladEv);
+  }
   events = events.concat(getParshaEvents(hdate, il));
   const omerEv = makeOmerEvent(hdate);
   if (omerEv) {
     events.push(omerEv);
   }
   return events;
+}
+
+/**
+ * Molad announcement on the Saturday before Rosh Chodesh
+ * (except before Rosh Hashana)
+ * @param {HDate} hdate
+ * @return {MoladEvent|null}
+ */
+function makeMoladEvent(hdate) {
+  const mm = hdate.getMonth();
+  const dd = hdate.getDate();
+  if (hdate.getDay() !== 6 || mm === months.ELUL || dd < 23 || dd > 29) {
+    return null;
+  }
+  const hy = hdate.getFullYear();
+  const nextMonth = mm === HDate.monthsInYear(hy) ? months.NISAN : mm + 1;
+  return new MoladEvent(hdate, hy, nextMonth, {});
 }
 
 function getParshaEvents(hdate, il) {
