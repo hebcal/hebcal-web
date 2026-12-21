@@ -1,4 +1,4 @@
-import {HDate, months, greg, Zmanim} from '@hebcal/core';
+import {HDate, months, greg, Zmanim, OmerEvent} from '@hebcal/core';
 import createError from 'http-errors';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
@@ -166,6 +166,33 @@ export function getSunsetAwareDate(q, location) {
     dt: dt, afterSunset: false, dateOverride: !now,
     gy: dt.getFullYear(), gd: dt.getDate(), gm: dt.getMonth() + 1,
   };
+}
+
+/**
+ * Day of the Omer (1-49) for a Hebrew date, or 0 if it is not during the Omer.
+ * The Omer runs from 16 Nisan through 5 Sivan. Nisan always has 30 days
+ * and Iyyar always has 29, so the count follows from month and day alone.
+ * @param {HDate} hd
+ * @return {number}
+ */
+export function getOmerDay(hd) {
+  const dd = hd.getDate();
+  switch (hd.getMonth()) {
+    case months.NISAN: return dd >= 16 ? dd - 15 : 0; // 1-15
+    case months.IYYAR: return dd + 15; // 16-44
+    case months.SIVAN: return dd <= 5 ? dd + 44 : 0; // 45-49
+    default: return 0;
+  }
+}
+
+/**
+ * Returns an `OmerEvent` for a Hebrew date during the Omer, else `null`.
+ * @param {HDate} hd
+ * @return {OmerEvent|null}
+ */
+export function makeOmerEvent(hd) {
+  const omer = getOmerDay(hd);
+  return omer ? new OmerEvent(hd, omer) : null;
 }
 
 /**

@@ -4,9 +4,9 @@ import {httpRedirect} from './common.js';
 import {CACHE_CONTROL_30DAYS} from './cacheControl.js';
 import {localeMap} from './lang.js';
 import {queryLongDescr, dailyLearningConfig} from './urlArgs.js';
-import {isoDateStringToDate} from './dateUtil.js';
+import {isoDateStringToDate, makeOmerEvent} from './dateUtil.js';
 import {basename} from 'node:path';
-import {HDate, calendar, months, OmerEvent, Locale, getHolidaysOnDate} from '@hebcal/core';
+import {HDate, calendar, Locale, getHolidaysOnDate} from '@hebcal/core';
 import {getLeyningOnDate, makeLeyningParts} from '@hebcal/leyning';
 import {makeLeyningHtmlFromParts} from './parshaCommon.js';
 import {makeAnchor} from '@hebcal/rest-api';
@@ -81,14 +81,9 @@ export function dailyLearningApp(ctx) {
   });
 
   const holidays = getHolidaysOnDate(hd, il) || [];
-  const mm = hd.getMonth();
-  if (mm === months.NISAN || mm === months.IYYAR || mm === months.SIVAN) {
-    const beginOmer = HDate.hebrew2abs(hd.getFullYear(), months.NISAN, 16);
-    const abs = hd.abs();
-    if (abs >= beginOmer && abs < (beginOmer + 49)) {
-      const omer = abs - beginOmer + 1;
-      holidays.push(new OmerEvent(hd, omer));
-    }
+  const omerEv = makeOmerEvent(hd);
+  if (omerEv) {
+    holidays.push(omerEv);
   }
 
   const items0 = [];

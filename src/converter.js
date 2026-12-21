@@ -1,4 +1,4 @@
-import {HDate, calendar, Event, ParshaEvent, Locale, months, OmerEvent,
+import {HDate, calendar, Event, ParshaEvent, Locale, months,
   greg, getHolidaysOnDate, getSedra, holidayDesc as hdesc} from '@hebcal/core';
 import dayjs from 'dayjs';
 import {checkFreshETag} from './etag.js';
@@ -9,7 +9,7 @@ import {lgToLocale, localeMap} from './lang.js';
 import {makeGregDate, getBeforeAfterSunsetForLocation,
   simchatTorahDate,
   yearIsOutsideNarrowHebRange,
-  makeHebDate, isoDateStringToDate} from './dateUtil.js';
+  makeHebDate, isoDateStringToDate, makeOmerEvent} from './dateUtil.js';
 import {empty} from './empty.js';
 import {getLeyningOnDate} from '@hebcal/leyning';
 import {pad4} from '@hebcal/hdate';
@@ -446,7 +446,10 @@ function getEvents(hdate, il) {
   });
   events = events.filter((ev) => ev.getDesc() !== hdesc.CHANUKAH_1_CANDLE);
   events = events.concat(getParshaEvents(hdate, il));
-  events = events.concat(makeOmer(hdate));
+  const omerEv = makeOmerEvent(hdate);
+  if (omerEv) {
+    events.push(omerEv);
+  }
   return events;
 }
 
@@ -487,24 +490,6 @@ function getParshaEvents(hdate, il) {
     }
   }
   return events;
-}
-
-/**
- * @private
- * @param {HDate} hdate
- * @return {Event[]}
- */
-function makeOmer(hdate) {
-  const mm = hdate.getMonth();
-  if (mm === months.NISAN || mm === months.IYYAR || mm === months.SIVAN) {
-    const beginOmer = HDate.hebrew2abs(hdate.getFullYear(), months.NISAN, 16);
-    const abs = hdate.abs();
-    if (abs >= beginOmer && abs < (beginOmer + 49)) {
-      const omer = abs - beginOmer + 1;
-      return [new OmerEvent(hdate, omer)];
-    }
-  }
-  return [];
 }
 
 /**

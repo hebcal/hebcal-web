@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest';
-import {HDate, Location} from '@hebcal/core';
+import {HDate, Location, months} from '@hebcal/core';
 import dayjs from 'dayjs';
 import {
   isoDateStringToDate,
@@ -10,6 +10,8 @@ import {
   getSunsetAwareDate,
   getDefaultHebrewYear,
   getDefaultYear,
+  getOmerDay,
+  makeOmerEvent,
   shabbatWeekRange,
   expiresSaturdayNight,
   simchatTorahDate,
@@ -327,5 +329,36 @@ describe('yearIsOutsideHebRange', () => {
     expect(yearIsOutsideHebRange(3859)).toBe(true);
     expect(yearIsOutsideHebRange(6760)).toBe(true);
     expect(yearIsOutsideHebRange(NaN)).toBe(true);
+  });
+});
+
+describe('getOmerDay', () => {
+  it('matches the abs-based calculation for every day of several years', () => {
+    for (const hyear of [5784, 5785, 5786, 5787]) { // leap and non-leap
+      const beginOmer = HDate.hebrew2abs(hyear, months.NISAN, 16);
+      const start = new HDate(1, months.TISHREI, hyear).abs();
+      const end = new HDate(1, months.TISHREI, hyear + 1).abs();
+      for (let abs = start; abs < end; abs++) {
+        const hd = new HDate(abs);
+        const expected = (abs >= beginOmer && abs < beginOmer + 49) ? abs - beginOmer + 1 : 0;
+        expect(getOmerDay(hd)).toBe(expected);
+      }
+    }
+  });
+
+  it('boundaries', () => {
+    expect(getOmerDay(new HDate(15, months.NISAN, 5786))).toBe(0);
+    expect(getOmerDay(new HDate(16, months.NISAN, 5786))).toBe(1);
+    expect(getOmerDay(new HDate(18, months.IYYAR, 5786))).toBe(33);
+    expect(getOmerDay(new HDate(5, months.SIVAN, 5786))).toBe(49);
+    expect(getOmerDay(new HDate(6, months.SIVAN, 5786))).toBe(0);
+  });
+});
+
+describe('makeOmerEvent', () => {
+  it('returns an OmerEvent during the Omer and null otherwise', () => {
+    const ev = makeOmerEvent(new HDate(18, months.IYYAR, 5786));
+    expect(ev.omer).toBe(33);
+    expect(makeOmerEvent(new HDate(1, months.TISHREI, 5786))).toBe(null);
   });
 });
