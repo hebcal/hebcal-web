@@ -23,6 +23,7 @@ import {rateLimitHeaders} from './rateLimit.js';
 import {noCacheOnServerError} from './cacheControl.js';
 import {isGoogleLoginConfigured, prefetchGoogleConfig} from './oauthGoogle.js';
 import {isAppleLoginConfigured, prefetchAppleConfig} from './oauthApple.js';
+import {isMicrosoftLoginConfigured, prefetchMicrosoftConfig} from './oauthMicrosoft.js';
 import '@hebcal/locales';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -42,15 +43,16 @@ useBackendHostname(app);
 // though under 0.03% of all requests do. 1s and 10s are kept so a stall still
 // lands in a finite bucket and P99 stays computable.
 //
-// "login/google" and "login/apple" split each provider's start and callback
-// (which wait on a round trip to Google or Apple, typically 150-250ms) from
+// "login/google", "login/apple" and "login/microsoft" split each provider's
+// start and callback (which wait on a round trip to the provider, typically
+// 150-250ms) from
 // the /login page itself, which renders in a couple of ms. The outbound
 // requests alone are in oauth_provider_request_duration_seconds.
 useObservability(app, {
   routeSegments: new Set([
     '/', 'converter', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
     'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'login',
-    'login/google', 'login/apple', 'email',
+    'login/google', 'login/apple', 'login/microsoft', 'email',
   ]),
   latencyBuckets: [0.001, 0.0025, 0.005, 0.01, 0.015, 0.02, 0.025,
     0.03, 0.05, 0.075, 0.1, 0.15, 0.25, 0.5, 1, 2.5, 10],
@@ -284,15 +286,16 @@ app.use(async function strictContentSecurityPolicy(ctx, next) {
 app.use(async function sessionMiddleware(ctx, next) {
   await loadSession(ctx);
   // Global flags so any template can decide whether to show a "Sign in with
-  // Google" / "Sign in with Apple" button. Same for every viewer
+  // Google" / "Sign in with Apple" / "Sign in with Microsoft" button. Same for every viewer
   // (config-derived), so they do not personalize a cached page. `loginEnabled`
   // is what gates the surrounding chrome -- the navbar link, a modal's "or use
   // your email address" divider -- since that appears as soon as *any* provider
   // is available.
   ctx.state.googleLoginEnabled = isGoogleLoginConfigured(ctx.iniConfig);
   ctx.state.appleLoginEnabled = isAppleLoginConfigured(ctx.iniConfig);
-  ctx.state.loginEnabled =
-    ctx.state.googleLoginEnabled || ctx.state.appleLoginEnabled;
+  ctx.state.microsoftLoginEnabled = isMicrosoftLoginConfigured(ctx.iniConfig);
+  ctx.state.loginEnabled = ctx.state.googleLoginEnabled ||
+    ctx.state.appleLoginEnabled || ctx.state.microsoftLoginEnabled;
   await next();
 });
 
@@ -349,12 +352,15 @@ export {app};
 if (import.meta.url === `file://${process.argv[1]}`) {
   startServer(app, 8080);
   // Warm the OIDC discovery caches so the first sign-in after a deploy does not
-  // wait on an extra round trip to Google or Apple. Not awaited: a failure is
+  // wait on an extra round trip to the provider. Not awaited: a failure is
   // logged and the next login retries.
   if (isGoogleLoginConfigured(app.context.iniConfig)) {
     void prefetchGoogleConfig(app.context);
   }
   if (isAppleLoginConfigured(app.context.iniConfig)) {
     void prefetchAppleConfig(app.context);
+  }
+  if (isMicrosoftLoginConfigured(app.context.iniConfig)) {
+    void prefetchMicrosoftConfig(app.context);
   }
 }

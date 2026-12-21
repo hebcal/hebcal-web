@@ -313,6 +313,11 @@ instructions</a>.</p>
       <%- await include('partials/apple-signin-button.ejs', {next: locals.ulid ? `/yahrzeit/edit/${locals.ulid}` : locals.rpath, btnBlock: true}) -%>
     </div>
     <% } %>
+    <% if (locals.microsoftLoginEnabled) { %>
+    <div class="mb-2">
+      <%- await include('partials/microsoft-signin-button.ejs', {next: locals.ulid ? `/yahrzeit/edit/${locals.ulid}` : locals.rpath, btnBlock: true}) -%>
+    </div>
+    <% } %>
   </div><!-- #ye-signin -->
   <div class="mb-2" id="ye-subscribe-me" hidden>
     <button type="button" class="btn btn-primary w-100"><%= locals.q.em ? 'Subscribe' : 'Save' %> <span id="ye-me-label"></span></button>

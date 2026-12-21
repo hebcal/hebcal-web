@@ -4,7 +4,7 @@ import {routeLabel} from '../src/app-common.js';
 const www = new Set([
   '/', 'converter', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
   'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'login',
-  'login/google', 'login/apple', 'email',
+  'login/google', 'login/apple', 'login/microsoft', 'email',
 ]);
 
 describe('routeLabel', () => {
@@ -46,6 +46,7 @@ describe('routeLabel', () => {
         .toBe('/login/google');
     expect(routeLabel('/login/apple', www)).toBe('/login/apple');
     expect(routeLabel('/login/apple/callback', www)).toBe('/login/apple');
+    expect(routeLabel('/login/microsoft/callback?code=x', www)).toBe('/login/microsoft');
     expect(routeLabel('/login/other', www)).toBe('/login');
   });
 });
