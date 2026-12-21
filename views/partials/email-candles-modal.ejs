@@ -48,6 +48,11 @@
       <%- await include('apple-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
     </div>
     <% } %>
+    <% if (locals.microsoftLoginEnabled) { %>
+    <div class="mb-2">
+      <%- await include('microsoft-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
+    </div>
+    <% } %>
   </div><!-- #emc-signin -->
   <div class="mb-2" id="emc-subscribe-me" hidden>
     <button type="button" class="btn btn-primary w-100">Subscribe <span id="emc-me-label"></span></button>

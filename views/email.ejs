@@ -29,6 +29,9 @@ activate your subscription
 <% if (locals.appleLoginEnabled) { %>
 <%- await include('partials/apple-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
 <% } %>
+<% if (locals.microsoftLoginEnabled) { %>
+<%- await include('partials/microsoft-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
+<% } %>
 </div><!-- .d-grid -->
 <%- await include('partials/or-divider.ejs') -%>
 <p class="mb-2">Enter your email address to subscribe, no account needed:</p>

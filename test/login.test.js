@@ -48,9 +48,21 @@ function disableApple() {
   delete app.context.iniConfig['hebcal.apple.oauth.disabled'];
 }
 
+function enableMicrosoft() {
+  app.context.iniConfig['hebcal.microsoft.oauth.client_id'] = 'test-ms-client-id';
+  app.context.iniConfig['hebcal.microsoft.oauth.client_secret'] = 'test-ms-secret';
+}
+
+function disableMicrosoft() {
+  delete app.context.iniConfig['hebcal.microsoft.oauth.client_id'];
+  delete app.context.iniConfig['hebcal.microsoft.oauth.client_secret'];
+  delete app.context.iniConfig['hebcal.microsoft.oauth.disabled'];
+}
+
 beforeEach(() => {
   disableGoogle();
   disableApple();
+  disableMicrosoft();
 });
 
 /**
@@ -58,8 +70,10 @@ beforeEach(() => {
  * login.js does, so a callback can be probed without first running a live OAuth
  * redirect.
  */
+const TXN_NEXT = '/yahrzeit';
+
 function txnCookieValue(provider) {
-  const payload = {provider, state: 'st', nonce: 'no', next: '/'};
+  const payload = {provider, state: 'st', nonce: 'no', next: TXN_NEXT};
   const encoded = Buffer.from(JSON.stringify(payload)).toString('base64url');
   return signValue(encoded, SECRET);
 }
@@ -211,6 +225,78 @@ describe('Apple login routes', () => {
         .send({code: 'x', state: 'y'});
     expect(res.status).toBe(400);
     expect(res.text).toContain('does not match this provider');
+  });
+});
+
+describe('Microsoft login routes', () => {
+  it('GET /login shows the Microsoft button with the colour logo when configured', async () => {
+    enableMicrosoft();
+    const res = await request(server).get('/login');
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('Sign in with Microsoft');
+    expect(res.text).toContain('/login/microsoft?next=');
+    expect(res.text).toContain('#microsoft-color');
+    expect(res.text).not.toContain('Sign in with Google');
+  });
+
+  it('GET /login lists Google, Apple, then Microsoft', async () => {
+    enableGoogle();
+    enableApple();
+    enableMicrosoft();
+    const res = await request(server).get('/login');
+    const g = res.text.indexOf('Sign in with Google');
+    const a = res.text.indexOf('Sign in with Apple');
+    const m = res.text.indexOf('Sign in with Microsoft');
+    expect(g).toBeGreaterThan(-1);
+    expect(a).toBeGreaterThan(g);
+    expect(m).toBeGreaterThan(a);
+  });
+
+  it('GET /login/microsoft 404s when not configured', async () => {
+    const res = await request(server).get('/login/microsoft');
+    expect(res.status).toBe(404);
+    const cb = await request(server).get('/login/microsoft/callback?code=x&state=y');
+    expect(cb.status).toBe(404);
+  });
+
+  it('honors the disabled kill switch', async () => {
+    enableMicrosoft();
+    app.context.iniConfig['hebcal.microsoft.oauth.disabled'] = 'on';
+    const page = await request(server).get('/login');
+    expect(page.text).not.toContain('Sign in with Microsoft');
+    const start = await request(server).get('/login/microsoft');
+    expect(start.status).toBe(404);
+  });
+
+  it('GET /login/microsoft/callback without a txn cookie is a 400', async () => {
+    enableMicrosoft();
+    const res = await request(server).get('/login/microsoft/callback?code=x&state=y');
+    expect(res.status).toBe(400);
+  });
+
+  it('rejects another provider\'s transaction cookie', async () => {
+    enableMicrosoft();
+    const res = await request(server)
+        .get('/login/microsoft/callback?code=x&state=y')
+        .set('Cookie', `OT=${txnCookieValue('google')}`);
+    expect(res.status).toBe(400);
+    expect(res.text).toContain('does not match this provider');
+  });
+
+  it('treats Cancel (error=access_denied) as a return to where the user started', async () => {
+    enableMicrosoft();
+    const res = await request(server)
+        .get('/login/microsoft/callback?error=access_denied&state=y')
+        .set('Cookie', `OT=${txnCookieValue('microsoft')}`)
+        .redirects(0);
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe(TXN_NEXT);
+  });
+
+  it('is GET-only (not in postRoutes)', async () => {
+    enableMicrosoft();
+    const res = await request(server).post('/login/microsoft/callback');
+    expect(res.status).toBe(405);
   });
 });
 

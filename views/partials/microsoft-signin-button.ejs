@@ -1,0 +1,10 @@
+<%# "Sign in with Microsoft" button. Mirrors google-signin-button.ejs: a plain
+    link to our own /login/microsoft, no MSAL.js, so no third-party script or
+    CSP exception. The four-square logo is #microsoft-color in the colour
+    sprite (Microsoft's sign-in branding guidelines call for the full-colour
+    logo on a light button). %>
+<a class="btn btn-light<%= locals.btnBlock ? ' w-100' : '' %>" role="button"
+  href="/login/microsoft?next=<%= encodeURIComponent(locals.next || '/') %>">
+<svg width="18" height="18" class="mt-n1 me-2" aria-hidden="true"><use href="<%=locals.cspriteHref%>#microsoft-color"></use></svg>
+<%= locals.label || 'Sign in with Microsoft' %>
+</a>

@@ -44,6 +44,8 @@ import {
   loginGoogleCallback,
   loginAppleStart,
   loginAppleCallback,
+  loginMicrosoftStart,
+  loginMicrosoftCallback,
   logout,
   accountPage,
 } from './login.js';
@@ -203,6 +205,10 @@ Sitemap: https://www.hebcal.com/home/sitemap.xml
       return loginAppleCallback(ctx);
     } else if (rpath === '/login/apple') {
       return loginAppleStart(ctx);
+    } else if (rpath === '/login/microsoft/callback') {
+      return loginMicrosoftCallback(ctx);
+    } else if (rpath === '/login/microsoft') {
+      return loginMicrosoftStart(ctx);
     } else if (rpath === '/login') {
       return loginPage(ctx);
     } else if (rpath === '/logout') {

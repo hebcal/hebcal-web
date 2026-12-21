@@ -12,6 +12,9 @@ email subscriptions.</p>
 <% if (locals.appleLoginEnabled) { %>
 <%- await include('partials/apple-signin-button.ejs', {next: locals.next, btnBlock: true}) -%>
 <% } %>
+<% if (locals.microsoftLoginEnabled) { %>
+<%- await include('partials/microsoft-signin-button.ejs', {next: locals.next, btnBlock: true}) -%>
+<% } %>
 </div><!-- .d-grid -->
 <% } else { %>
 <div class="alert alert-warning" role="alert">

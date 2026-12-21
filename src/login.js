@@ -18,11 +18,17 @@ import {
   appleRedirectUri,
   parseAppleUserField,
 } from './oauthApple.js';
+import {
+  isMicrosoftLoginConfigured,
+  beginMicrosoftLogin,
+  completeMicrosoftLogin,
+  microsoftRedirectUri,
+} from './oauthMicrosoft.js';
 
 // Short-lived cookie carrying the in-flight OAuth transaction secrets (PKCE
 // verifier, state, nonce) between the /login/<provider> redirect and the
 // callback. Signed with the same secret as the session cookie. One cookie name
-// serves both providers -- only one login can be in flight at a time, and the
+// serves every provider -- only one login can be in flight at a time, and the
 // payload names the provider so a callback cannot consume the other's
 // transaction.
 const TXN_COOKIE = 'OT';
@@ -109,7 +115,7 @@ export function setTxnCookie(ctx, value, crossSite) {
 /**
  * Stash the in-flight OAuth transaction in the signed, short-lived cookie.
  * @param {import('koa').Context} ctx
- * @param {string} provider 'google' or 'apple'
+ * @param {string} provider 'google', 'apple' or 'microsoft'
  * @param {Object} txn
  * @param {string} next
  */
@@ -168,7 +174,7 @@ async function finishLogin(ctx, provider, profile, next) {
 }
 
 /**
- * GET /login -- the "Sign in with Google" / "Sign in with Apple" page.
+ * GET /login -- the "Sign in with Google / Apple / Microsoft" page.
  * @param {import('koa').Context} ctx
  */
 export function loginPage(ctx) {
@@ -178,7 +184,8 @@ export function loginPage(ctx) {
     ctx.redirect(next === '/' ? '/account' : next);
     return;
   }
-  // googleLoginEnabled / appleLoginEnabled are set globally in app-www.js.
+  // googleLoginEnabled / appleLoginEnabled / microsoftLoginEnabled are set
+  // globally in app-www.js.
   return ctx.render('login', {
     title: 'Sign in - Hebcal',
     next,
@@ -292,6 +299,55 @@ export async function loginAppleCallback(ctx) {
   // Grab it here or lose it.
   const name = profile.name || parseAppleUserField(params.user);
   await finishLogin(ctx, 'apple', {...profile, name}, txn.next);
+}
+
+/**
+ * GET /login/microsoft -- start the OAuth flow.
+ * @param {import('koa').Context} ctx
+ */
+export async function loginMicrosoftStart(ctx) {
+  noStore(ctx);
+  if (!isMicrosoftLoginConfigured(ctx.iniConfig)) {
+    ctx.throw(404, 'Microsoft login is not configured');
+  }
+  const {url, txn} = await beginMicrosoftLogin(ctx);
+  startTxn(ctx, 'microsoft', txn, safeNext(ctx.request.query.next));
+  ctx.redirect(url);
+}
+
+/**
+ * GET /login/microsoft/callback -- finish the OAuth flow. Same shape as the
+ * Google callback (response_mode=query), plus Apple's handling of "Cancel":
+ * Microsoft redirects back with `error=access_denied`, which is a normal
+ * outcome that returns the user to where they started.
+ * @param {import('koa').Context} ctx
+ */
+export async function loginMicrosoftCallback(ctx) {
+  noStore(ctx);
+  if (!isMicrosoftLoginConfigured(ctx.iniConfig)) {
+    ctx.throw(404, 'Microsoft login is not configured');
+  }
+  const txn = consumeTxn(ctx, 'microsoft');
+
+  const error = ctx.request.query.error;
+  if (typeof error === 'string' && error !== '') {
+    ctx.logger.info({microsoftError: error}, 'Microsoft login declined');
+    ctx.redirect(safeNext(txn.next));
+    return;
+  }
+
+  const cbUrl = new URL(txn.redirect_uri || microsoftRedirectUri(ctx));
+  cbUrl.search = ctx.request.querystring;
+
+  let profile;
+  try {
+    profile = await completeMicrosoftLogin(ctx, cbUrl, txn);
+  } catch (err) {
+    ctx.logger.warn(err, 'Microsoft login callback failed');
+    ctx.throw(400, 'Microsoft sign-in could not be completed; please try again');
+  }
+
+  await finishLogin(ctx, 'microsoft', profile, txn.next);
 }
 
 /**

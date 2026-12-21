@@ -1,12 +1,13 @@
 # Login, sessions and accounts
 
 Files: `login.js`, `session.js`, `oauthGoogle.js`, `oauthApple.js`,
-`userAccount.js`, `accountSubscriptions.js`; templates `login.ejs`,
-`account.ejs`, `partials/google-signin-button.ejs`,
-`partials/apple-signin-button.ejs`, `partials/navbar.ejs`.
+`oauthMicrosoft.js`, `userAccount.js`, `accountSubscriptions.js`; templates
+`login.ejs`, `account.ejs`, `partials/{google,apple,microsoft}-signin-button.ejs`,
+`partials/navbar.ejs`.
 
-"Sign in with Google" and "Sign in with Apple" via OpenID Connect
-(Authorization Code, `openid-client`; PKCE on Google only). This is the app's
+"Sign in with Google", "Sign in with Apple" and "Sign in with Microsoft" via
+OpenID Connect (Authorization Code, `openid-client`; PKCE on Google and
+Microsoft). Buttons always appear in that order. This is the app's
 **only** notion of an authenticated user -- Yahrzeit and email are otherwise
 identified by unguessable capability tokens.
 
@@ -22,17 +23,19 @@ present, so anonymous requests pay nothing.
 merging accounts across providers **only** on a provider-verified email.
 
 All routes (`/login`, `/login/google[/callback]`, `/login/apple[/callback]`,
-`/logout`, `/account`) set `Cache-Control: private, no-store`.
+`/login/microsoft[/callback]`, `/logout`, `/account`) set `Cache-Control: private, no-store`.
 
 ## Configuration and gating
 
-Keys `hebcal.google.oauth.*`, `hebcal.apple.oauth.*`, `hebcal.session.secret`.
+Keys `hebcal.google.oauth.*`, `hebcal.apple.oauth.*`, `hebcal.microsoft.oauth.*`,
+`hebcal.session.secret`.
 Each provider self-disables (button disappears, `/login/<provider>` 404s) when
 its keys are absent, so dev hosts and tests are unaffected.
 `hebcal.<provider>.oauth.disabled` (1/true/yes/on) is a kill switch.
-`isGoogleLoginConfigured()` / `isAppleLoginConfigured()` are the single gates;
-`app-www.js` exposes `ctx.state.googleLoginEnabled`, `appleLoginEnabled`, and
-`loginEnabled` (either). **Templates gate a specific button on that provider's
+`isGoogleLoginConfigured()` / `isAppleLoginConfigured()` /
+`isMicrosoftLoginConfigured()` are the single gates; `app-www.js` exposes
+`ctx.state.googleLoginEnabled`, `appleLoginEnabled`, `microsoftLoginEnabled`,
+and `loginEnabled` (any). **Templates gate a specific button on that provider's
 flag and the surrounding chrome** (navbar account link, a modal's "or use your
 email address" divider) **on `loginEnabled`**, or a host running one provider
 renders an empty sign-in box.
@@ -71,8 +74,9 @@ by reading a `hu=1` flag packed into the existing `C` cookie.
 
 The sign-in buttons are plain links to our own `/login/<provider>`, **not** a
 provider JS widget, so no third-party script or CSP exception is needed.
-Google uses the 4-colour "G" from the colour sprite (`#google-color`); Apple uses
-the monochrome sprite's `#icon-appleinc` with `fill="currentColor"`.
+Google uses the 4-colour "G" from the colour sprite (`#google-color`), Microsoft
+the four-square logo (`#microsoft-color`); Apple uses the monochrome sprite's
+`#icon-appleinc` with `fill="currentColor"`.
 
 ## Apple specifics (`oauthApple.js`)
 
@@ -108,6 +112,33 @@ Four differences from Google, none optional:
 claim). It's deliverable, but Apple's relay only forwards from senders
 registered under Sign in with Apple -> Email Communication; otherwise those
 subscribers silently stop receiving Shabbat and Yahrzeit mail.
+
+## Microsoft specifics (`oauthMicrosoft.js`)
+
+Like Google: a static client secret, PKCE, and a plain GET callback
+(`response_mode=query`), so `/login/microsoft/callback` is **not** in
+`postRoutes.js`. `error=access_denied` (user pressed Cancel) redirects back to
+`next` like Apple's. Two Microsoft-only points:
+
+1. **Multi-tenant issuer.** `hebcal.microsoft.oauth.tenant` defaults to
+   `common` (personal accounts *and* any work/school Entra tenant), whose
+   discovery `issuer` is the template `https://login.microsoftonline.com/{tenantid}/v2.0`.
+   `openid-client` recognises `login.microsoftonline.com` and checks each ID
+   token's `iss` with that token's `tid` substituted. `consumers` limits
+   sign-in to personal accounts; it must match the app registration's
+   "Supported account types".
+2. **No `email_verified` claim, and a work/school `email` is admin-settable**
+   (the "nOAuth" account-takeover pattern). `isMicrosoftEmailVerified()`
+   trusts the address only for a personal account (`tid` =
+   `9188040d-6c67-4c5b-b112-36a304b66dad`) or when the optional `xms_edov`
+   claim is true (enable it on the app registration: Token configuration ->
+   Add optional claim -> ID -> `xms_edov`). Otherwise the user still signs in,
+   but `findOrCreateUser()` won't merge by email or skip email confirmation.
+   `preferred_username` is used as the email only for personal accounts
+   (in a work tenant it's a UPN, not necessarily a mailbox).
+
+The client secret expires (24 months at most): rotate it in the Entra admin
+center before then, or every Microsoft sign-in fails at the token exchange.
 
 ## `/account`
 
