@@ -439,11 +439,11 @@ function getEvents(hdate, il) {
   const holidays = getHolidaysOnDate(hdate, il) || [];
   let events = holidays.filter((ev) => ev.getDesc() !== hdesc.CHANUKAH_1_CANDLE &&
     !ev.hasAnyFlag('YOM_KIPPUR_KATAN', 'BEHAB'));
-  events = events.concat(getParshaEvents(hdate, il));
   const moladEv = makeMoladEvent(hdate);
   if (moladEv) {
     events.push(moladEv);
   }
+  events = events.concat(getParshaEvents(hdate, il));
   const omerEv = makeOmerEvent(hdate);
   if (omerEv) {
     events.push(omerEv);
