@@ -1,5 +1,5 @@
 import {HDate, Event, ParshaEvent, MoladEvent, Locale, months,
-  flags, greg, getHolidaysOnDate, getSedra, holidayDesc as hdesc} from '@hebcal/core';
+  greg, getHolidaysOnDate, getSedra, holidayDesc as hdesc} from '@hebcal/core';
 import dayjs from 'dayjs';
 import {checkFreshETag} from './etag.js';
 import {httpRedirect, hebrewFontPreload} from './common.js';
@@ -438,7 +438,7 @@ function getEvents(hdate, il) {
   }
   const holidays = getHolidaysOnDate(hdate, il) || [];
   let events = holidays.filter((ev) => ev.getDesc() !== hdesc.CHANUKAH_1_CANDLE &&
-    !(ev.getFlags() & (flags.YOM_KIPPUR_KATAN | flags.BEHAB)));
+    !ev.hasAnyFlag('YOM_KIPPUR_KATAN', 'BEHAB'));
   events = events.concat(getParshaEvents(hdate, il));
   const moladEv = makeMoladEvent(hdate);
   if (moladEv) {
