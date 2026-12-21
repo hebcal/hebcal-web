@@ -437,11 +437,13 @@ function getEvents(hdate, il) {
     return [];
   }
   const holidays = getHolidaysOnDate(hdate, il) || [];
-  const moladEv = makeMoladEvent(hdate);
-  let events = moladEv ? [moladEv] : [];
-  events = events.concat(holidays.filter((ev) => ev.getDesc() !== hdesc.CHANUKAH_1_CANDLE &&
-    !(ev.getFlags() & (flags.YOM_KIPPUR_KATAN | flags.BEHAB))));
+  let events = holidays.filter((ev) => ev.getDesc() !== hdesc.CHANUKAH_1_CANDLE &&
+    !(ev.getFlags() & (flags.YOM_KIPPUR_KATAN | flags.BEHAB)));
   events = events.concat(getParshaEvents(hdate, il));
+  const moladEv = makeMoladEvent(hdate);
+  if (moladEv) {
+    events.push(moladEv);
+  }
   const omerEv = makeOmerEvent(hdate);
   if (omerEv) {
     events.push(omerEv);
