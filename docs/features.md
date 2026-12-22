@@ -115,7 +115,8 @@ distinct Accept string unless the VCL normalizes Accept first.
 API responses (`cfg=` requests, `/leyning`, `/learning`,
 `/api-docs/openapi.json`) carry IETF `RateLimit-Policy` / `RateLimit` fields.
 The numbers mirror the vsthrottle rules in hebcal-devops' `default.vcl`: 150
-req/10s per client, 60 req/3s for `/converter`; the 429 + `Retry-After: 30` is
+req/10s per client (`/converter`, served by hebcal-api-go, has its own 60
+req/3s limit there); the 429 + `Retry-After: 30` is
 Varnish's. This app keeps no counters, so `r` is the full quota. Keep the
 constants in sync with the VCL. The middleware must stay outside koa-error.
 

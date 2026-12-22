@@ -49,7 +49,7 @@ Note: the 410 messages in `parshaYear.js` and `parshaMultiIndex.js` still say
 
 hebcal-devops `etc/varnish/default.vcl` duplicates most of these as up-front
 `synth(410)` guards so the backend never sees the traffic. Its
-`/converter/csv` guard (`hy` 5512-6760; only `views/converter.ejs` links there,
+`/converter/csv` guard (`hy` 5512-6760; only the `/converter` page links there,
 always with `hy`), and its `/omer` and `/o/` guards (410 rather than a
 redirect) are stricter than the backend and are Varnish-only policy.
 **If you change a range here, update the VCL guard and this table.**

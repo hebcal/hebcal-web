@@ -31,20 +31,6 @@ describe('410 Gone Responses', () => {
 });
 
 describe('HTTP Method Restrictions', () => {
-  it('should allow GET on /converter', async () => {
-    const response = await request(server)
-        .get('/converter?gy=2025&gm=12&gd=24&g2h=1');
-    expect(response.status).toBe(200);
-    expect(response.type).toContain('html');
-  });
-
-  it('should allow POST on /converter', async () => {
-    const response = await request(server)
-        .post('/converter?hy=5786&hm=Av&hd=3&h2g=1&gs=off');
-    expect(response.status).toBe(200);
-    expect(response.type).toContain('html');
-  });
-
   it('should return 405 for GET-only route with POST', async () => {
     const response = await request(server)
         .post('/shabbat?geonameid=293397');
@@ -66,6 +52,28 @@ describe('HTTP Method Restrictions', () => {
     expect(response.status).toBe(405);
     expect(response.type).toContain('html');
     expect(response.headers['allow']).toBe('GET, POST, HEAD, OPTIONS');
+  });
+});
+
+describe('Routes served by hebcal-api-go', () => {
+  it.each([
+    '/converter',
+    '/converter?gy=2025&gm=12&gd=24&g2h=1',
+    '/converter?cfg=json&gy=2025&gm=12&gd=24&g2h=1',
+    '/converter/csv?hd=4&hm=Tevet&hy=5786&h2g=1',
+  ])('should return 501 for GET %s', async (path) => {
+    const response = await request(server).get(path);
+    expect(response.status).toBe(501);
+  });
+});
+
+describe('Duplicate query parameters', () => {
+  // Regression: a repeated lg once arrived as an array instead of a scalar
+  // and threw a 500. fixup0 now collapses every array-valued param.
+  it('should not 500 when a param appears twice with different values', async () => {
+    const response = await request(server)
+        .get('/?lg=h&lg=s');
+    expect(response.status).toBe(200);
   });
 });
 

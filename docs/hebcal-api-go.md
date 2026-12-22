@@ -1,7 +1,7 @@
 # What hebcal-api-go serves (and why www answers 501)
 
-Over 2026 every machine-readable output moved to
-[hebcal-api-go](https://github.com/hebcal/hebcal-api-go). In production Varnish
+Over 2026 every machine-readable output, and the `/converter` HTML page, moved
+to [hebcal-api-go](https://github.com/hebcal/hebcal-api-go). In production Varnish
 sends that traffic straight to hebcal-api-go; this app answers **501 Not
 Implemented** so a misrouted request fails loudly instead of rendering stale
 code. Don't reimplement these here -- change hebcal-api-go.
@@ -25,9 +25,8 @@ www still **links** there, so these stay here: `makeDownloadProps.js` (encodes
 | Request | Where the 501 is |
 |---|---|
 | `/hebcal?cfg=json\|fc\|e\|e2\|csv\|ics\|rss` | `goOutputTypes` in `hebcal.js` |
-| `/converter?cfg=xml\|json` (other non-`html` `cfg` values, and date ranges `start`/`end`, `h2g&ndays` without `cfg=json`, answer 400 here) | `converter.js` |
 | `/shabbat?cfg=json\|r\|i\|i2\|j` (JSON, RSS, iframe/fragment/`document.write` widgets) | `shabbat.js` |
-| `/zmanim`, `/geo`, `/shabbat/fridge.cgi` | `router.js` |
+| `/converter` (HTML page, `cfg=json\|xml` and `/converter/csv`), `/zmanim`, `/geo`, `/shabbat/fridge.cgi` | `router.js` |
 | `/h/`, `/s/`, `/o/` short URLs | `router.js` |
 | RSS: `/sedrot/*.xml`, `/etc/hdate-*.xml`, `/etc/dafyomi-*.xml`, `/etc/myomi-*.xml` | `router.js` |
 | `/holidays/hebcal-<year>[-il].pdf` | `holidayApp.js` |
@@ -37,8 +36,6 @@ though `complete.js` still answers it here for dev.
 
 ## Kept here on purpose
 
-- `/converter` HTML page. (`/converter/csv` is hebcal-api-go's: Varnish routes
-  it there and this app answers 501.)
 - `/hebcal`: only the HTML form and results page. `client-fullcalendar.js` is
   the browser bundle; its `cfg=fc` JSON feed is hebcal-api-go's.
 - `/shabbat`: HTML page only. `views/partials/shabbat-items.ejs` stays (the page

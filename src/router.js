@@ -13,7 +13,6 @@ import {
 import {langNames} from './lang.js';
 import {dailyLearningConfig} from './urlArgs.js';
 import {geoAutoComplete} from './complete.js';
-import {hebrewDateConverter} from './converter.js';
 import {apiDocs} from './apiDocs.js';
 import {
   OPENAPI_PATH,
@@ -155,16 +154,11 @@ Sitemap: https://www.hebcal.com/home/sitemap.xml
     } else if (rpath.startsWith('/learning')) {
       return dailyLearningApp(ctx);
     } else if (rpath.startsWith('/geo') || rpath.startsWith('/zmanim') ||
-      rpath.startsWith('/shabbat/fridge.cgi')) {
+      rpath.startsWith('/converter') || rpath.startsWith('/shabbat/fridge.cgi')) {
       // These routes now served exclusively by hebcal-api-go
       ctx.throw(501, `Please use hebcal-api-go for ${rpath}`);
     } else if (rpath.startsWith('/fridge')) {
       return fridgeIndex(ctx);
-    } else if (rpath.startsWith('/converter/csv')) {
-      // Served exclusively by hebcal-api-go (Varnish routes it there)
-      ctx.throw(501, `Please use hebcal-api-go for ${rpath}`);
-    } else if (rpath.startsWith('/converter')) {
-      return hebrewDateConverter(ctx);
     } else if (rpath.startsWith('/shabbat/browse')) {
       return shabbatBrowse(ctx);
     } else if (rpath.startsWith('/shabbat')) {

@@ -35,7 +35,8 @@ must be 100% identical or the normalization is incomplete.
 
 By share of total request time: `/hebcal` ~38%, `/converter` ~20%, `/shabbat`
 ~17%, `/holidays` ~14%. This predates moving `cfg=` outputs and RSS to
-hebcal-api-go, so these routes are now mostly HTML.
+hebcal-api-go, so these routes are now mostly HTML
+(`/converter` has since moved there entirely).
 
 The profile is **not** template-bound despite appearances: the large `(vm)`
 bucket is mostly idle, GC and V8 internals. The real weight was in

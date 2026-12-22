@@ -3,7 +3,7 @@
  *
  * This is a rare, manual step and is NOT part of `npm run build`. Re-run it
  * only after a change to the SCSS or to the markup above the fold on the
- * converter, holiday year/detail or /hebcal results pages. `critical` and
+ * holiday year/detail or /hebcal results pages. `critical` and
  * `playwright` are deliberately not in package.json (Chromium alone is
  * hundreds of MB). Run it via ./extract-critical.sh, which installs them with
  * `npm install --no-save` and starts a dev server on :8080 if needed. The
@@ -35,10 +35,6 @@ const DIMENSIONS = [
 ];
 
 const PAGES = [
-  {
-    src: `${SITE}/converter?gd=14&gm=3&gy=2026&g2h=1`,
-    out: 'views/partials/critical-converter.css',
-  },
   {
     src: `${SITE}/holidays/2025-2026`,
     out: 'views/partials/critical-holiday-year.css',

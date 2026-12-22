@@ -6,7 +6,7 @@ import {makeServer} from './testServer.js';
 
 describe('acceptsPost', () => {
   it.each([
-    '/converter', '/link', '/email', '/email/', '/email/verify', '/logout',
+    '/link', '/email', '/email/', '/email/verify', '/logout',
     '/login/apple/callback', '/yahrzeit', '/yahrzeit/email',
     '/yahrzeit/search', '/yahrzeit/verify/abc', '/yahrzeit/edit/abc',
     '/ma/matomo.php',
@@ -15,7 +15,7 @@ describe('acceptsPost', () => {
   it.each([
     '/', '/api', '/shabbat', '/hebcal', '/holidays/pesach', '/sedrot/',
     '/yahrzeit/email-status', '/email/open',
-    '/login', '/login/google', '/account', '/complete', '/llms.txt',
+    '/converter', '/login', '/login/google', '/account', '/complete', '/llms.txt',
   ])('rejects POST to %s', (p) => expect(acceptsPost(p)).toBe(false));
 });
 

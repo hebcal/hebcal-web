@@ -19,12 +19,6 @@ if (pn.startsWith(YAHRZEIT + '/edit/')) {
   url.pathname = YAHRZEIT + '/verify/_ID_';
 } else if (pn == YAHRZEIT + '/') {
   url.pathname = YAHRZEIT;
-} else if (pn == '/converter') {
-  if (sp.get('h2g') == '1') {
-    url.pathname=pn+'/'+sp.get('hy')+'/'+sp.get('hm')+'/'+sp.get('hd');
-  } else {
-    url.pathname=pn+'/'+sp.get('gy')+'/'+sp.get('gm')+'/'+sp.get('gd');
-  }
 } else if (pn == '/hebcal' && sp.get('v') == '1') {
   const yr = sp.get('year');
   if (yr) {
