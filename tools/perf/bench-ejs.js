@@ -1,6 +1,6 @@
 // Measures how much of a www request is spent executing EJS templates.
 //
-//   URLS=$'/converter?gd=1&gm=1&gy=2000&g2h=1\n/shabbat?geonameid=5128581' \
+//   URLS=$'/hebcal?v=1&year=2026&maj=on\n/shabbat?geonameid=5128581' \
 //     node tools/perf/bench-ejs.js
 //
 // A CPU profile cannot answer this on its own: compiled templates are `new

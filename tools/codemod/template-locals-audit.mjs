@@ -2,7 +2,7 @@
 // against the data keys each template actually receives, which is the one
 // failure mode that codemod cannot detect on its own (see its header).
 //
-//   URLS=$'/converter?gd=1&gm=1&gy=2000&g2h=1\n/holidays/' \
+//   URLS=$'/hebcal?v=1&year=2026&maj=on\n/holidays/' \
 //     node tools/codemod/template-locals-audit.mjs
 //
 // Boots the www app, renders the given URLs, and reports any template where a

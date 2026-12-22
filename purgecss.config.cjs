@@ -36,6 +36,8 @@ module.exports = {
       'disabled',
       'visually-hidden',
       'visually-hidden-focusable',
+      // Used by the /converter page, which hebcal-api-go renders
+      'overflow-auto',
     ],
     // Regex patterns - keep anything matching these
     deep: [

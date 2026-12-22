@@ -64,7 +64,7 @@ also holds idle time, GC and V8 internals, so the number has to come from
 wrapping the compiled function.
 
 ```bash
-URLS=$'/converter?gd=1&gm=1&gy=2000&g2h=1\n/holidays/2026-2027' \
+URLS=$'/hebcal?v=1&year=2026&maj=on\n/holidays/2026-2027' \
   node tools/perf/bench-ejs.js
 ```
 

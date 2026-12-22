@@ -7,23 +7,16 @@
  * constants in sync with that file. This app keeps no per-client counters, so
  * `r` reports the full quota -- an upper bound that a 429 corrects.
  *
- * Note that `cfg=json|xml` converter and `cfg=json` shabbat responses, /zmanim
- * and /complete come from hebcal-api-go, not this app; Varnish's vcl_deliver
- * is the place that covers those (see CLAUDE.md).
+ * Note that /converter, `cfg=json` shabbat responses, /zmanim and /complete
+ * come from hebcal-api-go, not this app; Varnish's vcl_deliver is the place
+ * that covers those (see CLAUDE.md).
  */
-
-/** `is_denied(client.identity, 150, 10s, 30s)` -- everything but /home, /converter */
-export const DEFAULT_POLICY = {quota: 150, window: 10};
-/** `is_denied(client.identity, 60, 3s, 30s)` -- /converter */
-export const CONVERTER_POLICY = {quota: 60, window: 3};
 
 /**
- * @param {string} rpath
- * @return {{quota: number, window: number}}
+ * `is_denied(client.identity, 150, 10s, 30s)` -- everything but /home and
+ * /converter, neither of which this app serves
  */
-export function policyForPath(rpath) {
-  return rpath.startsWith('/converter') ? CONVERTER_POLICY : DEFAULT_POLICY;
-}
+const POLICY = {quota: 150, window: 10};
 
 /**
  * Whether the request targets a machine-readable API response
@@ -48,7 +41,7 @@ export function rateLimitHeaders() {
   return async function rateLimitHeadersMiddleware(ctx, next) {
     await next();
     if (!isApiRequest(ctx)) return;
-    const {quota, window} = policyForPath(ctx.path);
+    const {quota, window} = POLICY;
     ctx.set('RateLimit-Policy', `"default";q=${quota};w=${window}`);
     ctx.set('RateLimit', `"default";r=${quota};t=${window}`);
     if (ctx.response.get('Access-Control-Allow-Origin')) {

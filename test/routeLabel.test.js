@@ -2,7 +2,7 @@ import {describe, it, expect} from 'vitest';
 import {routeLabel} from '../src/app-common.js';
 
 const www = new Set([
-  '/', 'converter', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
+  '/', 'shabbat', 'shabbat/browse', 'hebcal', 'holidays',
   'sedrot', 'omer', 'yahrzeit', 'ical', 'learning', 'login',
   'login/google', 'login/apple', 'email',
 ]);
@@ -16,7 +16,6 @@ describe('routeLabel', () => {
     expect(routeLabel('/shabbat/fridge.cgi', www)).toBe('/shabbat');
     expect(routeLabel('/ical/foo.ics', www)).toBe('/ical');
     expect(routeLabel('/learning/x', www)).toBe('/learning');
-    expect(routeLabel('/converter', www)).toBe('/converter');
     expect(routeLabel('/holidays/rosh-hashana-2026', www)).toBe('/holidays');
     expect(routeLabel('/yahrzeit/edit/01abc', www)).toBe('/yahrzeit');
   });

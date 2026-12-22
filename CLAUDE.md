@@ -1,16 +1,15 @@
 # CLAUDE.md
 
 hebcal-web is the Koa server for **www.hebcal.com**: the HTML pages for the
-Hebrew date converter, `/hebcal` calendar form and results, Shabbat times,
-holidays, Torah portions, Yahrzeit, daily learning, email subscriptions and
-login. ES modules throughout (`"type": "module"`), Node >= 24, one process per
+`/hebcal` calendar form and results, Shabbat times, holidays, Torah portions,
+Yahrzeit, daily learning, email subscriptions and login. ES modules throughout (`"type": "module"`), Node >= 24, one process per
 host behind Varnish.
 
 **Most machine-readable output now lives elsewhere.**
 [hebcal-api-go](https://github.com/hebcal/hebcal-api-go) serves all of
 download.hebcal.com (iCalendar/CSV/PDF, `/v4/` tokens, `/ical/` feeds) and every
-`cfg=` API, RSS feed, `/zmanim`, `/geo`, `/complete`, short URLs and widget on
-www. Varnish routes that traffic there; this app answers **501** for it. Before
+`cfg=` API, RSS feed, `/converter` (HTML page too), `/zmanim`, `/geo`,
+`/complete`, short URLs and widget on www. Varnish routes that traffic there; this app answers **501** for it. Before
 adding or fixing an API/feed/export, check
 [docs/hebcal-api-go.md](docs/hebcal-api-go.md): it is probably not served here.
 
@@ -21,7 +20,7 @@ npm install
 npm run build              # SCSS -> CSS, rollup client bundles; required before tests
 npm run lint               # oxlint (CI runs it)
 npm test                   # all Vitest tests (pretest creates the tiny test DBs + empty INI)
-npx vitest run test/converter.test.js   # one file
+npx vitest run test/shabbat.test.js     # one file
 npm run dev                # www server on :8080 (needs hebcal-dot-com.ini, may be empty)
 ```
 

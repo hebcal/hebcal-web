@@ -11,7 +11,6 @@
 
 /** Exact paths that accept POST. */
 const POST_EXACT = new Set([
-  '/converter', // HTML form still posted by some clients
   '/link',
   '/logout',
   '/login/apple/callback', // Apple form_post, see loginAppleCallback()
@@ -37,9 +36,6 @@ const POST_PREFIXES = [
 export function acceptsPost(rpath) {
   if (POST_EXACT.has(rpath)) {
     return true;
-  }
-  if (rpath.startsWith('/converter')) {
-    return true; // router.js dispatches every /converter* path
   }
   for (const {prefix, except} of POST_PREFIXES) {
     if (rpath.startsWith(prefix) && !except?.includes(rpath)) {

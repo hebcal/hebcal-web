@@ -1,5 +1,5 @@
 # hebcal-web
-Web server for www.hebcal.com (Hebrew Date Converter, Yahrzeit, Shabbat, etc).
+Web server for www.hebcal.com (Jewish holidays, Yahrzeit, Shabbat, etc).
 
 download.hebcal.com (iCalendar, CSV and PDF export) is served by
 [hebcal-api-go](https://github.com/hebcal/hebcal-api-go).
@@ -45,7 +45,7 @@ npm run dev
 
 ## Regenerating critical CSS (rare)
 
-Four pages (converter, holiday year index, holiday detail, `/hebcal` results)
+Three pages (holiday year index, holiday detail, `/hebcal` results)
 inline above-the-fold CSS from `views/partials/critical-*.css`. Those files are
 checked in and are **not** rebuilt by `npm run build`. Regenerate them only
 after changing the SCSS or the above-the-fold markup of those pages.
