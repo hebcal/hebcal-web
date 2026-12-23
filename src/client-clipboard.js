@@ -5,11 +5,11 @@ grabBtnList.forEach(function(el) {
     trigger: 'manual',
   });
   el.addEventListener('click', function() {
-    const targetSelector = el.getAttribute('data-clipboard-target');
+    const targetSelector = el.dataset.clipboardTarget;
     const targetEl = targetSelector && document.querySelector(targetSelector);
     const text = targetEl ? (targetEl.value || targetEl.textContent) : '';
     navigator.clipboard.writeText(text).then(function() {
-      el.setAttribute('data-bs-original-title', 'Copied!');
+      el.dataset.bsOriginalTitle = 'Copied!';
       tooltipBtn.show();
       setTimeout(function() {
         tooltipBtn.hide();
@@ -21,7 +21,7 @@ grabBtnList.forEach(function(el) {
     }).catch(function() {
       const modifierKey = /mac/i.test(navigator.userAgent) ? '\u2318' : 'Ctrl-';
       const fallbackMsg = 'Press ' + modifierKey + 'C to copy';
-      el.setAttribute('data-bs-original-title', fallbackMsg);
+      el.dataset.bsOriginalTitle = fallbackMsg;
       tooltipBtn.show();
       setTimeout(function() {
         tooltipBtn.hide();

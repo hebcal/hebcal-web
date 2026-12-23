@@ -26,7 +26,7 @@ export async function emailSubscriptionStatus(ctx) {
   ctx.set('Cache-Control', 'private, no-store');
   ctx.type = 'application/json';
   const user = ctx.state.user;
-  if (!user || !user.email) {
+  if (!user?.email) {
     ctx.body = {loggedIn: false};
     return;
   }

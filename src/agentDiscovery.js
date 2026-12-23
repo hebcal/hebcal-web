@@ -135,7 +135,7 @@ export function mcpServerCard(ctx) {
 }
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>\n';
-const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9'; // NOSONAR: XML namespace URI, not fetched
 
 /** Top-level pages that no other sitemap lists */
 const MAIN_PAGES = [
@@ -216,7 +216,8 @@ export function sitemapPages(ctx) {
  * @return {string}
  */
 export function htmlFragmentToMarkdown(html) {
-  return html
+  // Input is our own trusted HTML (parsha/holiday summaries), not user input
+  return html // NOSONAR
       .replace(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs, (_, href, text) => {
         const url = href.startsWith('/') ? ORIGIN + href : href;
         return `[${text.replace(/<[^>]+>/g, '')}](${url})`;

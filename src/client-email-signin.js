@@ -5,7 +5,7 @@
  */
 function main() {
   const d = document;
-  const m = d.cookie.match(/(?:^|;\s*)C=([^;]*)/);
+  const m = /(?:^|;\s*)C=([^;]*)/.exec(d.cookie);
   // Case A (not signed in): leave the modal exactly as server-rendered.
   if (!(m && /(?:^|&)hu=1(?:&|$)/.test(m[1]))) {
     return;
@@ -111,7 +111,7 @@ function main() {
         return r.ok ? r.json() : null;
       })
       .then(function(data) {
-        if (!data || !data.loggedIn || !data.email) {
+        if (!data?.loggedIn || !data.email) {
           return; // stale hint cookie: leave the default (Case A)
         }
         userEmail = data.email;
