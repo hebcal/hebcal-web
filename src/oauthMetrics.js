@@ -1,8 +1,8 @@
 import promClient from 'prom-client';
 
 /**
- * Shared plumbing for the outbound HTTPS calls that "Sign in with Google" and
- * "Sign in with Apple" make: the OpenID discovery fetch and the token exchange.
+ * Shared plumbing for the outbound HTTPS calls that "Sign in with Google",
+ * "Sign in with Apple" and "Sign in with Microsoft" make: the OpenID discovery fetch and the token exchange.
  *
  * These calls are why the login callbacks are slow (typically 150-250ms, all
  * spent waiting on the provider) while everything else under /login renders in
@@ -29,7 +29,7 @@ const providerRequestDuration = new promClient.Histogram({
 /**
  * Run one outbound provider call and record its latency.
  * @template T
- * @param {string} provider 'google' or 'apple'
+ * @param {string} provider 'google', 'apple' or 'microsoft'
  * @param {string} op 'discovery' or 'token'
  * @param {() => Promise<T>} fn
  * @return {Promise<T>}

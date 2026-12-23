@@ -49,7 +49,7 @@ load-bearing; read the comments in the file before moving anything):
 | `/leyning` | `leyning.js` (JSON) |
 | `/omer` | `omerApp.js` |
 | `/email*` | `email.js`, `emailCommon.js`, `emailOpen.js` |
-| `/login*`, `/logout`, `/account` | `login.js` (+ `oauthGoogle.js`, `oauthApple.js`, `session.js`, `userAccount.js`, `accountSubscriptions.js`) |
+| `/login*`, `/logout`, `/account` | `login.js` (+ `oauthGoogle.js`, `oauthApple.js`, `oauthMicrosoft.js`, `session.js`, `userAccount.js`, `accountSubscriptions.js`) |
 | `/paypal/ipn` | `paypal-ipn.js` |
 | `/link` | `shabbat-link.js` (widget builder page) |
 | `/ical/` | inline in `router.js` (`views/ical.ejs`, `staticCalendars.json`) |
@@ -95,6 +95,7 @@ Every key is optional in dev; features self-disable without theirs.
 | `hebcal.geoip.{socket,host,port}` | `geoip.js` |
 | `hebcal.google.oauth.{client_id,client_secret,redirect_uri,disabled}` | `oauthGoogle.js` |
 | `hebcal.apple.oauth.{client_id,team_id,key_id,private_key,private_key_file,redirect_uri,disabled}` | `oauthApple.js` |
+| `hebcal.microsoft.oauth.{client_id,client_secret,tenant,redirect_uri,disabled}` | `oauthMicrosoft.js` |
 | `hebcal.session.secret` | `session.js` |
 | `hebcal.paypal.ipn.{sandbox,receiver_email}` | `paypal-ipn.js` |
 

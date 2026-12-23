@@ -12,7 +12,7 @@
   "homepage": "https://github.com/hebcal/hebcal-web#readme",
   "config": {
     "sprite": "sprite15.svg",
-    "csprite": "color-icons5.svg",
+    "csprite": "color-icons6.svg",
     "mainCss": "style-5.3.9a.css",
     "holidayFcApp": "fc-6.1.21b.min.js",
     "dailyLearningApp": "dl-1.1.min.js"
