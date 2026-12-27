@@ -295,7 +295,7 @@ instructions</a>.</p>
   for this personal calendar are already active. No further action is required.
 </div><!-- .alert -->
 <div id="email-modal-entry">
-  <p><% if (!locals.q.em) { %>Enter your email address to save your personal calendar.<% } %>
+  <p><% if (!locals.q.em) { %>Save your personal calendar.<% } %>
     Receive annual reminder emails one week before and one day before each anniversary.</p>
   <% if (locals.loginEnabled) { %>
   <div class="alert alert-success" id="ye-active" role="alert" hidden>
@@ -317,7 +317,10 @@ instructions</a>.</p>
   <div class="mb-2" id="ye-subscribe-me" hidden>
     <button type="button" class="btn btn-primary w-100"><%= locals.q.em ? 'Subscribe' : 'Save' %> <span id="ye-me-label"></span></button>
   </div>
-  <p class="text-center text-muted small mt-3 mb-3" id="ye-divider">or enter your email address</p>
+  <div id="ye-divider">
+    <%- await include('partials/or-divider.ejs', {id: 'ye-divider-or'}) -%>
+    <p class="mb-2" id="ye-divider-text">Enter your email address, no account needed:</p>
+  </div>
   <% } %>
   <div class="form-floating mb-3" id="ye-email-field">
     <input class="form-control" type="email" name="em" id="em" value="<%=locals.q.em || ''%>" placeholder="user@example.com" required>
@@ -344,7 +347,7 @@ instructions</a>.</p>
   statusUrl: '/yahrzeit/email-status',
   statusParams: ['ulid'],
   activeKey: 'subscribedToThisCalendar',
-  activeDivider: 'subscribe another email address to this calendar',
+  activeDivider: 'Subscribe another email address to this calendar:',
 }) -%>
 <% } %>
 <% } -%>

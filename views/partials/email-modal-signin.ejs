@@ -11,7 +11,9 @@
     <prefix>-active        shown when the user already has an active sub
     <prefix>-active-email  (optional) span inside it, filled with the email
     <prefix>-update-link   (optional) link that gets `e=<base64 email>` added
-    <prefix>-divider       the "or ... email address" line
+    <prefix>-divider       wrapper around the OR rule and the email prompt
+    <prefix>-divider-or    the "OR" text (hidden in the active state)
+    <prefix>-divider-text  the prompt above the email field
     <prefix>-email-field   the email text field
   Include args:
     prefix          ID prefix, e.g. 'emc' or 'ye'
@@ -19,7 +21,7 @@
     statusParams    names of #f2 fields to pass to statusUrl as query params
     activeKey       status field meaning "already subscribed"
     activeHidesForm when active, hide the email field and footer button too
-    activeDivider   (optional) divider text when active and the form stays
+    activeDivider   (optional) prompt text when active and the form stays
   The one-click button POSTs #f2 to its data-resource with em=<user email>;
   the server activates it immediately because the address is verified.
 -%>

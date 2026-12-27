@@ -30,11 +30,7 @@ address activates instantly; no confirmation email needed.
 <%- await include('partials/apple-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
 <% } %>
 </div><!-- .d-grid -->
-<div class="d-flex align-items-center my-3">
-<hr class="flex-grow-1">
-<span class="px-3 text-muted">OR</span>
-<hr class="flex-grow-1">
-</div>
+<%- await include('partials/or-divider.ejs') -%>
 <p class="mb-2">Enter your email address to subscribe, no account needed:</p>
 <% } %>
 <% } %>
