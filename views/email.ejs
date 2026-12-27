@@ -21,15 +21,21 @@ Signed in as <strong><%= locals.user.email %></strong>. Subscribing with this
 address activates instantly; no confirmation email needed.
 </div><!-- .alert -->
 <% } else if (locals.loginEnabled && !locals.user && !locals.knownSubscriber) { %>
-<div class="mb-3 d-flex align-items-center flex-wrap gap-2">
+<p class="text-muted mb-2">Sign in to skip the email confirmation step:</p>
+<div class="d-grid gap-2 col-12 col-sm-8 col-md-6 col-lg-4">
 <% if (locals.googleLoginEnabled) { %>
-<%- await include('partials/google-signin-button.ejs', {next: '/email'}) -%>
+<%- await include('partials/google-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
 <% } %>
 <% if (locals.appleLoginEnabled) { %>
-<%- await include('partials/apple-signin-button.ejs', {next: '/email'}) -%>
+<%- await include('partials/apple-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
 <% } %>
-<span class="text-muted">to skip the email confirmation step.</span>
+</div><!-- .d-grid -->
+<div class="d-flex align-items-center my-3">
+<hr class="flex-grow-1">
+<span class="px-3 text-muted">OR</span>
+<hr class="flex-grow-1">
 </div>
+<p class="mb-2">Enter your email address to subscribe, no account needed:</p>
 <% } %>
 <% } %>
 <div id="email-form">
