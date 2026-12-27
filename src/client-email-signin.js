@@ -28,6 +28,8 @@ function main() {
   const activeEmail = byId('active-email');
   const updateLink = byId('update-link');
   const divider = byId('divider');
+  const dividerOr = byId('divider-or');
+  const dividerText = byId('divider-text');
   const emailField = byId('email-field');
   const bottomBtn = d.getElementById('email-subscribe');
   const entry = d.getElementById('email-modal-entry');
@@ -58,7 +60,11 @@ function main() {
       if (subscribeMe) subscribeMe.hidden = true;
       if (divider) {
         divider.hidden = cfg.activeHidesForm;
-        if (cfg.activeDivider) divider.textContent = cfg.activeDivider;
+      }
+      // Below the "active" box there is no choice to make, so drop the "OR".
+      if (dividerOr) dividerOr.hidden = true;
+      if (dividerText && cfg.activeDivider) {
+        dividerText.textContent = cfg.activeDivider;
       }
       if (emailField) emailField.hidden = cfg.activeHidesForm;
       if (bottomBtn) {
@@ -70,9 +76,10 @@ function main() {
       if (meLabel) meLabel.textContent = userEmail;
       if (subscribeMe) subscribeMe.hidden = false;
       if (activeBox) activeBox.hidden = true;
-      if (divider) {
-        divider.hidden = false;
-        divider.textContent = 'or subscribe with a different email address';
+      if (divider) divider.hidden = false;
+      if (dividerOr) dividerOr.hidden = false;
+      if (dividerText) {
+        dividerText.textContent = 'Subscribe with a different email address:';
       }
       if (emailField) emailField.hidden = false;
       if (bottomBtn) {

@@ -1,0 +1,8 @@
+<%# "---- OR ----" rule between the provider sign-in buttons and the email field.
+    Optional `id` goes on the "OR" text so client JS can hide it. Callers that
+    need to hide the whole rule must wrap it: `d-flex` overrides `hidden`. -%>
+<div class="d-flex align-items-center my-3">
+<hr class="flex-grow-1">
+<span class="px-3 text-muted"<% if (locals.id) { %> id="<%= locals.id %>"<% } %>>OR</span>
+<hr class="flex-grow-1">
+</div>

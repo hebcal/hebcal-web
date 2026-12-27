@@ -56,7 +56,10 @@
     <a class="btn btn-secondary w-100" id="emc-update-link" href="/email"
       data-args="<%= locals.geoUrlArgs || '' %>">Update Settings</a>
   </div>
-  <p class="text-center text-muted small mt-3 mb-3" id="emc-divider">or subscribe with your email address</p>
+  <div id="emc-divider">
+    <%- await include('or-divider.ejs', {id: 'emc-divider-or'}) -%>
+    <p class="mb-2" id="emc-divider-text">Enter your email address to subscribe, no account needed:</p>
+  </div>
   <% } %>
   <div class="form-floating mb-3" id="emc-email-field">
     <input class="form-control" type="email" name="em" id="em" placeholder="user@example.com" required>
