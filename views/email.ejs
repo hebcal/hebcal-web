@@ -14,7 +14,7 @@
 </div><!-- .alert -->
 <% } %>
 <% if (!locals.defaultUnsubscribe) { %>
-<% if (locals.signedInEmailMatches) { %>
+<% if (locals.showSignedInNotice) { %>
 <div class="alert alert-info" role="alert">
 <svg class="icon icon-sm mt-n1 me-2"><use href="<%=locals.spriteHref%>#bs-check-large"></use></svg>
 Signed in as <strong><%= locals.user.email %></strong>. Press Subscribe below to

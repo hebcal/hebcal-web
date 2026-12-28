@@ -194,13 +194,18 @@ export async function emailForm(ctx) {
       q.em = ctx.state.user.email;
     }
   }
-  // Only claim "signed in as ..., press Subscribe" when the form is for
-  // the signed-in user's own address. A newsletter "Update Settings" link
-  // (?e=) may name a different subscriber; let them edit that one plainly.
-  const signedInEmailMatches = Boolean(ctx.state.user &&
+  // Only show "signed in as ..., press Subscribe" when the form is for the
+  // signed-in user's own address and there is no active subscription to update.
+  // A newsletter "Update Settings" link (?e=) may name a different subscriber;
+  // let them edit that one plainly.
+  let showSignedInNotice = Boolean(ctx.state.user &&
     typeof ctx.state.user.email === 'string' && ctx.state.user.email &&
     typeof q.em === 'string' &&
     ctx.state.user.email.toLowerCase() === q.em.toLowerCase());
+  if (showSignedInNotice) {
+    const subInfo = await getSubInfo(ctx.mysql, q.em);
+    showSignedInNotice = subInfo?.status !== 'active';
+  }
   cleanQuery(q);
   const isJSON = q.cfg === 'json';
   if (isJSON) {
@@ -331,7 +336,7 @@ export async function emailForm(ctx) {
     q,
     defaultUnsubscribe,
     knownSubscriber,
-    signedInEmailMatches,
+    showSignedInNotice,
   });
 }
 
