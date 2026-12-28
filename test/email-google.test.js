@@ -58,13 +58,25 @@ describe('Google sign-in on /email', () => {
 
   it('shows the signed-in notice when the form is for the user\'s own address', async () => {
     const sid = '5'.repeat(32);
-    mysql.seedSession({userId: 'ug5', email: 'Nobody@Example.com', sessionId: sid});
-    const e = Buffer.from('nobody@example.com').toString('base64');
+    mysql.seedSession({userId: 'ug5', email: 'Fresh@Example.com', sessionId: sid});
+    const e = Buffer.from('fresh@example.com').toString('base64');
     const res = await request(server)
         .get(`/email?e=${encodeURIComponent(e)}&modify=1`)
         .set('Cookie', cookie(sid));
     expect(res.status).toBe(200);
     expect(res.text).toContain('Signed in as');
+  });
+
+  it('hides the signed-in notice when updating an active subscription', async () => {
+    const sid = '7'.repeat(32);
+    mysql.seedSession({userId: 'ug7', email: 'Nobody@Example.com', sessionId: sid});
+    const e = Buffer.from('nobody@example.com').toString('base64');
+    for (const url of [`/email?e=${encodeURIComponent(e)}&modify=1`, '/email?em=nobody@example.com']) {
+      const res = await request(server).get(url).set('Cookie', cookie(sid));
+      expect(res.status).toBe(200);
+      expect(res.text).toContain('nobody@example.com');
+      expect(res.text).not.toContain('Signed in as');
+    }
   });
 
   it('hides the signed-in notice when ?e= names a different address', async () => {
