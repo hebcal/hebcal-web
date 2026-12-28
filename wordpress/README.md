@@ -2,7 +2,7 @@
 
 `hebcal-bootstrap/` is a classic WordPress theme whose navbar and footer are
 PHP copies of `views/partials/navbar.ejs` and `footer.ejs`, and which loads the
-same `/i/style-5.3.9a.css` and Bootstrap 5.3.9 bundle as the rest of the site.
+same `/i/style-5.3.9b.css` and Bootstrap 5.3.9 bundle as the rest of the site.
 It is installed by hand through wp-admin; nothing deploys it automatically.
 
 ## Install or update
@@ -24,7 +24,7 @@ Upload the zip under Appearance → Themes → Add New → Upload Theme and choo
   which silently replaced the links.
 - The main CSS is PurgeCSS'd against hebcal-web's templates only, so Bootstrap
   classes that hebcal-web never uses are missing from it. Check a class with
-  `grep -c '\.col-lg-8' static/i/style-5.3.9a.css` before using it in the
+  `grep -c '\.col-lg-8' static/i/style-5.3.9b.css` before using it in the
   theme; the theme's own `style.css` supplies the few it needs plus the
   WordPress core content classes.
 - Enqueued assets need a full URL (`hebcal_root_url()`): WordPress prefixes a
