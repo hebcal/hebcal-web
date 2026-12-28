@@ -101,15 +101,15 @@ CREATE TABLE email_open (
 ) ENGINE=InnoDB DEFAULT CHARSET=ascii;
 
 -- ---------------------------------------------------------------------------
--- User accounts for "Sign in with Google" / "Sign in with Apple".
+-- User accounts for "Sign in with Google" / "Apple" / "Microsoft".
 --
 -- Historically Hebcal has had no notion of a logged-in user: Yahrzeit lists
 -- and email subscriptions are identified by unguessable capability tokens in
 -- URLs, not by an authenticated account. These three tables add that concept.
 --
 --   user            one row per person (their canonical identity + email)
---   user_identity   links one or more OAuth logins (google/apple) to a user,
---                   so signing in with either provider lands on one account
+--   user_identity   links one or more OAuth logins (google/apple/microsoft)
+--                   to a user, so signing in with any provider lands on one account
 --   user_session    server-side sessions backing the signed `S` cookie
 -- ---------------------------------------------------------------------------
 

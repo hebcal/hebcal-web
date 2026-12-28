@@ -39,6 +39,8 @@ describe('Google sign-in on /email', () => {
     const res = await request(server).get('/email');
     expect(res.status).toBe(200);
     expect(res.text).toContain('/login/google?next=');
+    expect(res.text).toContain('class="signin-tile"');
+    expect(res.text).toContain('>Sign in with</p>');
   });
 
   it('hides the sign-in buttons for an active subscriber arriving via ?e=', async () => {

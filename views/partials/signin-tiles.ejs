@@ -1,0 +1,29 @@
+<%# One row of compact provider sign-in tiles: a bordered box with the logo and
+    the provider's name beneath it. Each tile is a single <a>, so the logo, the
+    box and its whitespace, and the name are all one click/tap target. Same
+    plain /login/<provider> links as the *-signin-button.ejs partials. The
+    aria-label gives each link its full "Sign in with ..." name.
+    Include args: `next` (return path after sign-in). Callers that toggle `hidden`
+    must do so on a wrapper: `.signin-tiles` is display:flex. -%>
+<% const nextParam = encodeURIComponent(locals.next || '/'); -%>
+<p class="small text-muted text-center mb-1">Sign in with</p>
+<div class="signin-tiles">
+<% if (locals.googleLoginEnabled) { -%>
+<a class="signin-tile" href="/login/google?next=<%= nextParam %>" aria-label="Sign in with Google">
+<span class="signin-tile-box"><svg width="24" height="24" aria-hidden="true"><use href="<%=locals.cspriteHref%>#google-color"></use></svg></span>
+<span>Google</span>
+</a>
+<% } -%>
+<% if (locals.appleLoginEnabled) { -%>
+<a class="signin-tile" href="/login/apple?next=<%= nextParam %>" aria-label="Sign in with Apple">
+<span class="signin-tile-box"><svg width="24" height="24" fill="currentColor" aria-hidden="true"><use href="<%=locals.spriteHref%>#icon-appleinc"></use></svg></span>
+<span>Apple</span>
+</a>
+<% } -%>
+<% if (locals.microsoftLoginEnabled) { -%>
+<a class="signin-tile" href="/login/microsoft?next=<%= nextParam %>" aria-label="Sign in with Microsoft">
+<span class="signin-tile-box"><svg width="24" height="24" aria-hidden="true"><use href="<%=locals.cspriteHref%>#microsoft-color"></use></svg></span>
+<span>Microsoft</span>
+</a>
+<% } -%>
+</div><!-- .signin-tiles -->

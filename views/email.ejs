@@ -21,15 +21,7 @@ Signed in as <strong><%= locals.user.email %></strong>. Press Subscribe below to
 activate your subscription
 </div><!-- .alert -->
 <% } else if (locals.loginEnabled && !locals.user && !locals.knownSubscriber) { %>
-<p class="text-muted mb-2">Sign in to skip the email confirmation step:</p>
-<div class="d-grid gap-2 col-12 col-sm-8 col-md-6 col-lg-4">
-<% if (locals.googleLoginEnabled) { %>
-<%- await include('partials/google-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
-<% } %>
-<% if (locals.appleLoginEnabled) { %>
-<%- await include('partials/apple-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
-<% } %>
-</div><!-- .d-grid -->
+<%- await include('partials/signin-tiles.ejs', {next: '/email'}) -%>
 <%- await include('partials/or-divider.ejs') -%>
 <p class="mb-2">Enter your email address to subscribe, no account needed:</p>
 <% } %>

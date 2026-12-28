@@ -84,7 +84,7 @@ blocks. Review the diff before committing.
 Two sprites in `static/i/`: monochrome `sprite1.svg` (`pkg.config.sprite` ->
 `locals.spriteHref`, e.g. `#bi-...` Bootstrap icons) and colour
 `color-icons1.svg` (`pkg.config.csprite` -> `locals.cspriteHref`). **Edit the
-`*1.svg` files;** the versioned names (`sprite15.svg`, `color-icons5.svg`, …) are
+`*1.svg` files;** the versioned names (`sprite15.svg`, `color-icons6.svg`, …) are
 **symlinks** to them. To cache-bust, bump `config.sprite`/`config.csprite` and
 create the new name as a symlink -- don't copy. Colour icons carry their own
 per-path `fill=`; don't put one inside `class="icon"`, whose CSS forces

@@ -303,16 +303,7 @@ instructions</a>.</p>
   </div>
   <%# Not `d-grid`: its `display:grid !important` would override `hidden`. %>
   <div id="ye-signin">
-    <% if (locals.googleLoginEnabled) { %>
-    <div class="mb-2">
-      <%- await include('partials/google-signin-button.ejs', {next: locals.ulid ? `/yahrzeit/edit/${locals.ulid}` : locals.rpath, btnBlock: true}) -%>
-    </div>
-    <% } %>
-    <% if (locals.appleLoginEnabled) { %>
-    <div class="mb-2">
-      <%- await include('partials/apple-signin-button.ejs', {next: locals.ulid ? `/yahrzeit/edit/${locals.ulid}` : locals.rpath, btnBlock: true}) -%>
-    </div>
-    <% } %>
+    <%- await include('partials/signin-tiles.ejs', {next: locals.ulid ? `/yahrzeit/edit/${locals.ulid}` : locals.rpath}) -%>
   </div><!-- #ye-signin -->
   <div class="mb-2" id="ye-subscribe-me" hidden>
     <button type="button" class="btn btn-primary w-100"><%= locals.q.em ? 'Subscribe' : 'Save' %> <span id="ye-me-label"></span></button>
