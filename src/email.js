@@ -194,7 +194,7 @@ export async function emailForm(ctx) {
       q.em = ctx.state.user.email;
     }
   }
-  // Only claim "signed in as ..., activates instantly" when the form is for
+  // Only claim "signed in as ..., press Subscribe" when the form is for
   // the signed-in user's own address. A newsletter "Update Settings" link
   // (?e=) may name a different subscriber; let them edit that one plainly.
   const signedInEmailMatches = Boolean(ctx.state.user &&
