@@ -2,14 +2,14 @@
 /**
  * Hebcal Bootstrap theme.
  *
- * Shares /i/style-5.3.9b.css and the Bootstrap 5.3.9 bundle with
+ * Shares /i/style-5.3.9c.css and the Bootstrap 5.3.9 bundle with
  * www.hebcal.com (hebcal-web). Keep HEBCAL_MAIN_CSS / HEBCAL_SPRITE in sync
  * with "config" in hebcal-web's package.json.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-const HEBCAL_MAIN_CSS = '/i/style-5.3.9b.css';
+const HEBCAL_MAIN_CSS = '/i/style-5.3.9c.css';
 const HEBCAL_SPRITE   = '/i/sprite15.svg';
 const HEBCAL_BS_JS    = 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js';
 const HEBCAL_BS_SRI   = 'sha384-WyOxWvTyr1QaMPfiPJSv76iReVthorl5uWlFtZPyK0IEB0hGzo9y5Bp9mYanr8Bu';

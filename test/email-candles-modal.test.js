@@ -75,4 +75,24 @@ describe('candles modal renders on shabbat and hebcal routes', () => {
     expect(res.text).toContain('/email/subscription-status');
     expect(res.text).toMatch(/data-args="[^"]*ue=/);
   });
+
+  it('shows each configured provider as one logo-over-name tile link', async () => {
+    const ini = app.context.iniConfig;
+    ini['hebcal.microsoft.oauth.client_id'] = 'id';
+    ini['hebcal.microsoft.oauth.client_secret'] = 'secret';
+    try {
+      const res = await request(server).get(`/shabbat?geonameid=${OTHER_GEO}&b=20`);
+      const tiles = res.text.match(/<a class="signin-tile"[\s\S]*?<\/a>/g);
+      expect(tiles).toHaveLength(2); // Apple isn't configured
+      expect(res.text).toContain('>Sign in with</p>');
+      for (const [i, name] of ['Google', 'Microsoft'].entries()) {
+        expect(tiles[i]).toContain(`href="/login/${name.toLowerCase()}?next=%2Femail"`);
+        expect(tiles[i]).toContain(`<span>${name}</span>`);
+        expect(tiles[i]).toContain('<svg');
+      }
+    } finally {
+      delete ini['hebcal.microsoft.oauth.client_id'];
+      delete ini['hebcal.microsoft.oauth.client_secret'];
+    }
+  });
 });

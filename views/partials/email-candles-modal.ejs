@@ -33,26 +33,11 @@
 <div id="email-modal-entry">
   <p>Get candle-lighting times for <%= locals.location?.getShortName() %>, Parashat ha-Shavua
     &amp; Havdalah delivered to your inbox every Thursday.</p>
-  <%# Note: the toggled wrappers must NOT use Bootstrap's `d-grid`, whose
-      `display:grid !important` overrides the `hidden` attribute. Full width
-      comes from `w-100` on the buttons instead. %>
+  <%# Note: the toggled wrappers must NOT set their own `display` (Bootstrap's
+      `d-grid`, or `.signin-tiles`), which overrides the `hidden` attribute. %>
   <% if (locals.loginEnabled) { %>
   <div id="emc-signin">
-    <% if (locals.googleLoginEnabled) { %>
-    <div class="mb-2">
-      <%- await include('google-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
-    </div>
-    <% } %>
-    <% if (locals.appleLoginEnabled) { %>
-    <div class="mb-2">
-      <%- await include('apple-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
-    </div>
-    <% } %>
-    <% if (locals.microsoftLoginEnabled) { %>
-    <div class="mb-2">
-      <%- await include('microsoft-signin-button.ejs', {next: '/email', btnBlock: true}) -%>
-    </div>
-    <% } %>
+    <%- await include('signin-tiles.ejs', {next: '/email'}) -%>
   </div><!-- #emc-signin -->
   <div class="mb-2" id="emc-subscribe-me" hidden>
     <button type="button" class="btn btn-primary w-100">Subscribe <span id="emc-me-label"></span></button>

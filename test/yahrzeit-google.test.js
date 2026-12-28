@@ -34,6 +34,8 @@ describe('yahrzeit Google sign-in', () => {
     // detection on query.id, not query.ulid), so guard the exact next value.
     const next = encodeURIComponent(`/yahrzeit/edit/${CAL}`);
     expect(res.text).toContain(`/login/google?next=${next}`);
+    expect(res.text).toContain(`<a class="signin-tile" href="/login/google?next=${next}"`);
+    expect(res.text).toContain('>Sign in with</p>');
     expect(res.text).not.toContain('%3Fulid%3D');
     // The modal-toggle Save button is present for anonymous users.
     expect(res.text).toContain('data-bs-target="#email-modal"');

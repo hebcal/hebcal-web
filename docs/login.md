@@ -3,6 +3,7 @@
 Files: `login.js`, `session.js`, `oauthGoogle.js`, `oauthApple.js`,
 `oauthMicrosoft.js`, `userAccount.js`, `accountSubscriptions.js`; templates
 `login.ejs`, `account.ejs`, `partials/{google,apple,microsoft}-signin-button.ejs`,
+`partials/signin-tiles.ejs`,
 `partials/navbar.ejs`.
 
 "Sign in with Google", "Sign in with Apple" and "Sign in with Microsoft" via
@@ -166,7 +167,9 @@ pre-fills that subscriber's settings.
 - **Modals** (`email-candles-modal.ejs`, yahrzeit modal): buttons sit inside a
   `#emc-signin` / `#ye-signin` wrapper so client scripts can hide the group with
   one `hidden`. That wrapper must not carry `d-grid` (`display:grid !important`
-  overrides `hidden`).
+  overrides `hidden`). Both modals and `/email` show the providers as one row
+  of logo-over-name tiles with a caption (`partials/signin-tiles.ejs`); only
+  `/login` uses the full-width `*-signin-button.ejs` buttons.
 
 No data migration was needed for pre-existing subscribers: old flows never
 created `user` rows, subscriptions are keyed by email, and re-subscribing while

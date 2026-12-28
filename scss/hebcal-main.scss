@@ -111,3 +111,39 @@ a.outbound::after {
   opacity: 1;
   cursor: pointer;
 }
+
+// Row of provider sign-in tiles (partials/signin-tiles.ejs). The link itself is
+// the whole tile, so the logo, box and name are one tap target.
+.signin-tiles {
+  display: flex;
+  justify-content: center;
+  gap: .5rem;
+}
+.signin-tile {
+  display: flex;
+  flex: 0 1 6.5rem;
+  flex-direction: column;
+  align-items: center;
+  padding: .5rem .25rem;
+  color: var(--bs-secondary-color);
+  font-size: .875rem;
+  text-decoration: none;
+  border-radius: .75rem;
+}
+.signin-tile-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin-bottom: .5rem;
+  color: var(--bs-body-color);
+  border: 1px solid var(--bs-border-color);
+  border-radius: .75rem;
+}
+.signin-tile:hover, .signin-tile:focus-visible {
+  color: var(--bs-body-color);
+  .signin-tile-box {
+    background-color: var(--bs-tertiary-bg);
+  }
+}
