@@ -12,7 +12,12 @@ wp_link_pages( array( 'before' => '<nav class="mt-3">' . __( 'Pages:', 'hebcal-b
 <?php if ( 'post' === get_post_type() ) : ?>
 <?php if ( has_category() ) : ?><p class="mt-4 mb-1">Categories: <?php the_category( ', ' ); ?></p><?php endif; ?>
 <?php the_tags( '<p>' . __( 'Tags: ', 'hebcal-bootstrap' ), ', ', '</p>' ); ?>
-<?php the_post_navigation( array( 'prev_text' => '&laquo; %title', 'next_text' => '%title &raquo;' ) ); ?>
+<?php
+the_post_navigation( array(
+	'prev_text' => '<span class="nav-label">&laquo; ' . __( 'Previous', 'hebcal-bootstrap' ) . '</span> <span class="nav-title">%title</span>',
+	'next_text' => '<span class="nav-label">' . __( 'Next', 'hebcal-bootstrap' ) . ' &raquo;</span> <span class="nav-title">%title</span>',
+) );
+?>
 <?php endif; ?>
 </article>
 <?php

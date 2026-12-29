@@ -125,16 +125,14 @@ add_action( 'widgets_init', function () {
 	) );
 } );
 
-/** "Posted on <date> by <author>" line for posts. */
+/** "Posted on <date>" line for posts. */
 function hebcal_posted_on() {
 	printf(
-		'<p class="entry-meta">Posted on <a href="%1$s"><time datetime="%2$s">%3$s - %4$s</time></a> by <a href="%5$s">%6$s</a></p>',
+		'<p class="entry-meta">Posted on <a href="%1$s"><time datetime="%2$s">%3$s - %4$s</time></a></p>',
 		esc_url( get_permalink() ),
 		esc_attr( get_the_date( 'c' ) ),
 		esc_html( get_the_date() ),
-		esc_html( get_the_time() ),
-		esc_url( get_author_posts_url( get_the_author_meta( 'ID' ) ) ),
-		esc_html( get_the_author() )
+		esc_html( get_the_time() )
 	);
 }
 

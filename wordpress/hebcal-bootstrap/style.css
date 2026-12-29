@@ -2,7 +2,7 @@
 Theme Name: Hebcal Bootstrap
 Theme URI: https://www.hebcal.com/
 Description: Classic theme that reuses the www.hebcal.com Bootstrap 5.3.9 stylesheet (/i/style-5.3.9a.css), navbar and footer.
-Version: 1.1.2
+Version: 1.1.3
 Requires at least: 6.5
 Requires PHP: 8.0
 License: GPL-2.0-or-later
@@ -57,6 +57,24 @@ Text Domain: hebcal-bootstrap
 .entry-meta { margin-bottom: 1rem; }
 .widget ul { padding-left: 2rem; }
 .widget ul ul { padding-left: 1.25rem; }
+
+/* Previous/next post: two cards side by side, stacked on phones */
+.post-navigation { margin: 3rem 0 2rem; }
+.post-navigation .nav-links { display: grid; gap: 1rem; }
+.post-navigation a {
+  display: block; height: 100%; padding: .75rem 1rem; text-decoration: none;
+  border: var(--bs-border-width) solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius);
+}
+.post-navigation a:hover, .post-navigation a:focus-visible {
+  background-color: var(--bs-tertiary-bg); border-color: currentcolor;
+}
+.post-navigation .nav-label { display: block; font-size: .875em; color: var(--bs-secondary-color); }
+.post-navigation .nav-next { text-align: right; }
+@media (min-width: 576px) {
+  .post-navigation .nav-links { grid-template-columns: 1fr 1fr; }
+  .post-navigation .nav-next { grid-column: 2; } /* stays right when there is no previous post */
+}
 
 /* Comments */
 .comment-list { list-style: none; padding-left: 0; }
