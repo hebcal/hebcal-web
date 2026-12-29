@@ -61,6 +61,7 @@ describe('Routes served by hebcal-api-go', () => {
     '/converter?gy=2025&gm=12&gd=24&g2h=1',
     '/converter?cfg=json&gy=2025&gm=12&gd=24&g2h=1',
     '/converter/csv?hd=4&hm=Tevet&hy=5786&h2g=1',
+    '/leyning?cfg=json&date=2026-10-17',
   ])('should return 501 for GET %s', async (path) => {
     const response = await request(server).get(path);
     expect(response.status).toBe(501);

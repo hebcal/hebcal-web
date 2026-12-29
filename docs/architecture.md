@@ -46,7 +46,6 @@ load-bearing; read the comments in the file before moving anything):
 | `/sedrot/*` | `parshaIndex.js`, `parshaMultiIndex.js` (`/sedrot/grid`), `parshaYear.js`, `sedrot.js` (detail), `parsha-csv.js`; shared `parshaCommon.js`, `drash.json` |
 | `/yahrzeit*` | `yahrzeit.js`, `yahrzeit-email.js`, `yahrzeitCommon.js`, `yahrzeitEvents.js` |
 | `/learning` | `dailyLearning.js` (config in `dailyLearningConfig.json`) |
-| `/leyning` | `leyning.js` (JSON) |
 | `/omer` | `omerApp.js` |
 | `/email*` | `email.js`, `emailCommon.js`, `emailOpen.js` |
 | `/login*`, `/logout`, `/account` | `login.js` (+ `oauthGoogle.js`, `oauthApple.js`, `oauthMicrosoft.js`, `session.js`, `userAccount.js`, `accountSubscriptions.js`) |

@@ -9,6 +9,7 @@ host behind Varnish.
 [hebcal-api-go](https://github.com/hebcal/hebcal-api-go) serves all of
 download.hebcal.com (iCalendar/CSV/PDF, `/v4/` tokens, `/ical/` feeds) and every
 `cfg=` API, RSS feed, `/converter` (HTML page too), `/zmanim`, `/geo`,
+`/leyning`,
 `/complete`, short URLs and widget on www. Varnish routes that traffic there; this app answers **501** for it. Before
 adding or fixing an API/feed/export, check
 [docs/hebcal-api-go.md](docs/hebcal-api-go.md): it is probably not served here.

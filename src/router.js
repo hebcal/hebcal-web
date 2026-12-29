@@ -53,7 +53,6 @@ import {yahrzeitEmailSub, yahrzeitEmailVerify, yahrzeitEmailSearch, yahrzeitEmai
 import {omerApp} from './omerApp.js';
 import {paypalIpn} from './paypal-ipn.js';
 import {sitemapZips} from './sitemapZips.js';
-import {getLeyning} from './leyning.js';
 import {sendGif, sendMatomoJs} from './sendGif.js';
 import {dailyLearningApp} from './dailyLearning.js';
 import {delCookie} from './delCookie.js';
@@ -151,12 +150,11 @@ Sitemap: https://www.hebcal.com/home/sitemap.xml
       return apiDocs(ctx);
     } else if (rpath.startsWith('/complete')) {
       return geoAutoComplete(ctx);
-    } else if (rpath.startsWith('/leyning')) {
-      return getLeyning(ctx);
     } else if (rpath.startsWith('/learning')) {
       return dailyLearningApp(ctx);
     } else if (rpath.startsWith('/geo') || rpath.startsWith('/zmanim') ||
-      rpath.startsWith('/converter') || rpath.startsWith('/shabbat/fridge.cgi')) {
+      rpath.startsWith('/converter') || rpath.startsWith('/leyning') ||
+      rpath.startsWith('/shabbat/fridge.cgi')) {
       // These routes now served exclusively by hebcal-api-go
       ctx.throw(501, `Please use hebcal-api-go for ${rpath}`);
     } else if (rpath.startsWith('/fridge')) {

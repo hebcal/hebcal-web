@@ -112,7 +112,7 @@ distinct Accept string unless the VCL normalizes Accept first.
 
 ## Rate-limit headers (`rateLimit.js`)
 
-API responses (`cfg=` requests, `/leyning`, `/learning`,
+API responses (`cfg=` requests, `/learning`,
 `/api-docs/openapi.json`) carry IETF `RateLimit-Policy` / `RateLimit` fields.
 The numbers mirror the vsthrottle rules in hebcal-devops' `default.vcl`: 150
 req/10s per client (`/converter`, served by hebcal-api-go, has its own 60

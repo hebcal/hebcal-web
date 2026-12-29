@@ -15,7 +15,7 @@ describe('acceptsPost', () => {
   it.each([
     '/', '/api', '/shabbat', '/hebcal', '/holidays/pesach', '/sedrot/',
     '/yahrzeit/email-status', '/email/open',
-    '/converter', '/login', '/login/google', '/account', '/complete', '/llms.txt',
+    '/converter', '/leyning', '/login', '/login/google', '/account', '/complete', '/llms.txt',
   ])('rejects POST to %s', (p) => expect(acceptsPost(p)).toBe(false));
 });
 

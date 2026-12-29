@@ -26,7 +26,7 @@ www still **links** there, so these stay here: `makeDownloadProps.js` (encodes
 |---|---|
 | `/hebcal?cfg=json\|fc\|e\|e2\|csv\|ics\|rss` | `goOutputTypes` in `hebcal.js` |
 | `/shabbat?cfg=json\|r\|i\|i2\|j` (JSON, RSS, iframe/fragment/`document.write` widgets) | `shabbat.js` |
-| `/converter` (HTML page, `cfg=json\|xml` and `/converter/csv`), `/zmanim`, `/geo`, `/shabbat/fridge.cgi` | `router.js` |
+| `/converter` (HTML page, `cfg=json\|xml` and `/converter/csv`), `/leyning`, `/zmanim`, `/geo`, `/shabbat/fridge.cgi` | `router.js` |
 | `/h/`, `/s/`, `/o/` short URLs | `router.js` |
 | RSS: `/sedrot/*.xml`, `/etc/hdate-*.xml`, `/etc/dafyomi-*.xml`, `/etc/myomi-*.xml` | `router.js` |
 | `/holidays/hebcal-<year>[-il].pdf` | `holidayApp.js` |

@@ -7,8 +7,8 @@
  * constants in sync with that file. This app keeps no per-client counters, so
  * `r` reports the full quota -- an upper bound that a 429 corrects.
  *
- * Note that /converter, `cfg=json` shabbat responses, /zmanim and /complete
- * come from hebcal-api-go, not this app; Varnish's vcl_deliver is the place
+ * Note that /converter, /leyning, `cfg=json` shabbat responses, /zmanim and
+ * /complete come from hebcal-api-go, not this app; Varnish's vcl_deliver is the place
  * that covers those (see CLAUDE.md).
  */
 
@@ -25,8 +25,7 @@ const POLICY = {quota: 150, window: 10};
  */
 function isApiRequest(ctx) {
   const rpath = ctx.path;
-  if (rpath.startsWith('/leyning') || rpath.startsWith('/learning') ||
-      rpath === '/api-docs/openapi.json') {
+  if (rpath.startsWith('/learning') || rpath === '/api-docs/openapi.json') {
     return true;
   }
   const cfg = ctx.query.cfg;
