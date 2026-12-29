@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
-import {flags, HDate, getSedra} from '@hebcal/core';
+import {flags, getSedra} from '@hebcal/core';
+import {HDate} from '@hebcal/hdate';
 import {makeAnchor, getHolidayDescription, getEventCategories,
   getCalendarTitle} from '@hebcal/rest-api';
 import {holidayMeta} from './holidayMeta.js';

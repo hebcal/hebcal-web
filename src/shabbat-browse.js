@@ -1,5 +1,6 @@
-import {HDate, reformatTimeStr, Location, Zmanim, calendar, getHolidaysOnDate,
-  getSedra} from '@hebcal/core';
+import {
+  reformatTimeStr, Location, Zmanim, calendar, getHolidaysOnDate, getSedra} from '@hebcal/core';
+import {HDate} from '@hebcal/hdate';
 import {makeAnchor} from '@hebcal/rest-api';
 import dayjs from 'dayjs';
 import {basename} from 'node:path';

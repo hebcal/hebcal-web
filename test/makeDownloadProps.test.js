@@ -1,5 +1,5 @@
 import {describe, it, expect} from 'vitest';
-import {HDate} from '@hebcal/core';
+import {HDate} from '@hebcal/hdate';
 import {downloadHref2, makeDlUrlsForScript, makeDownloadProps, useStaticIcalFeed} from '../src/makeDownloadProps.js';
 import {dailyLearningConfig} from '../src/urlArgs.js';
 // download.hebcal.com is served by hebcal-api-go, which decodes these /v4/

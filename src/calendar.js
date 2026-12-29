@@ -1,4 +1,5 @@
-import {HDate, calendar, flags} from '@hebcal/core';
+import {calendar, flags} from '@hebcal/core';
+import {HDate} from '@hebcal/hdate';
 import '@hebcal/learning';
 import {getEventCategories} from '@hebcal/rest-api';
 import createError from 'http-errors';

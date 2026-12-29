@@ -4,7 +4,8 @@ import {httpRedirect} from './common.js';
 import {CACHE_CONTROL_1_YEAR, CACHE_CONTROL_30DAYS} from './cacheControl.js';
 import {getDefaultHebrewYear, yearIsOutsideNarrowHebRange} from './dateUtil.js';
 import {basename, dirname} from 'node:path';
-import {HDate, months, OmerEvent, Locale, getHolidaysOnDate} from '@hebcal/core';
+import {OmerEvent, getHolidaysOnDate} from '@hebcal/core';
+import {HDate, months, Locale} from '@hebcal/hdate';
 import {makeDownloadProps, useStaticIcalFeed} from './makeDownloadProps.js';
 import {getHolidayMeta} from './getHolidayMeta.js';
 

@@ -1,5 +1,6 @@
-import {HDate, calendar, months, ParshaEvent, flags, Locale, DailyLearning,
-  ChanukahEvent, getHolidaysOnDate, getSedra, holidayDesc as hdesc} from '@hebcal/core';
+import {
+  calendar, ParshaEvent, flags, DailyLearning, ChanukahEvent, getHolidaysOnDate, getSedra,
+  holidayDesc as hdesc} from '@hebcal/core';
 import '@hebcal/learning';
 import {getDefaultYear, getSunsetAwareDate} from './dateUtil.js';
 import {setDefautLangTz} from './defaultLangTz.js';
@@ -13,7 +14,7 @@ import {processCookieAndQuery,
 } from './urlArgs.js';
 import {makeHebcalOptions} from './calendar.js';
 import {homepageMarkdown, prefersMarkdown} from './agentDiscovery.js';
-import {pad2, pad4} from '@hebcal/hdate';
+import {pad2, pad4, HDate, months, Locale} from '@hebcal/hdate';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
 import timezone from 'dayjs/plugin/timezone.js';

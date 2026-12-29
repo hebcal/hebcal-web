@@ -1,4 +1,5 @@
-import {HDate, ParshaEvent, parshiot} from '@hebcal/core';
+import {ParshaEvent, parshiot} from '@hebcal/core';
+import {HDate} from '@hebcal/hdate';
 import {parshaYear} from '@hebcal/core/dist/esm/parshaYear';
 import {getLeyningForParshaHaShavua} from '@hebcal/leyning';
 import {parshaByBook, torahBookNames, VEZOT_HABERAKHAH} from './parshaCommon.js';

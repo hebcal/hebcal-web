@@ -1,4 +1,5 @@
-import {HDate, months, ParshaEvent, getHolidaysOnDate, getSedra} from '@hebcal/core';
+import {ParshaEvent, getHolidaysOnDate, getSedra} from '@hebcal/core';
+import {HDate, months} from '@hebcal/hdate';
 import {getLeyningKeyForEvent, getLeyningForParshaHaShavua,
   getLeyningForHoliday, makeLeyningParts} from '@hebcal/leyning';
 import {makeLeyningHtmlFromParts} from './parshaCommon.js';

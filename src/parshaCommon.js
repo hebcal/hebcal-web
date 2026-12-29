@@ -1,4 +1,5 @@
-import {Locale, parshiot} from '@hebcal/core';
+import {parshiot} from '@hebcal/core';
+import {Locale} from '@hebcal/hdate';
 import '@hebcal/locales'; // registers the MEMO:<parsha> Sefaria summaries
 import {formatAliyahShort, lookupParsha, makeSummaryFromParts} from '@hebcal/leyning';
 import {makeAnchor} from '@hebcal/rest-api';

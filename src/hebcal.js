@@ -24,7 +24,8 @@ import {
   getDefaultHebrewYear,
 } from './dateUtil.js';
 import {makeDownloadProps} from './makeDownloadProps.js';
-import {flags, HDate, Locale, DailyLearning} from '@hebcal/core';
+import {flags, DailyLearning} from '@hebcal/core';
+import {HDate, Locale} from '@hebcal/hdate';
 import '@hebcal/learning';
 import {
   eventToClassicApiObject,

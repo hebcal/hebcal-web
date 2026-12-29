@@ -1,4 +1,5 @@
-import {getHolidaysOnDate, HDate, Sedra, ParshaEvent} from '@hebcal/core';
+import {getHolidaysOnDate, Sedra, ParshaEvent} from '@hebcal/core';
+import {HDate} from '@hebcal/hdate';
 
 const writeUrls = false;
 

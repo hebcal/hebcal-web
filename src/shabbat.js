@@ -1,4 +1,5 @@
-import {reformatTimeStr, Locale, Zmanim, HDate} from '@hebcal/core';
+import {reformatTimeStr, Zmanim} from '@hebcal/core';
+import {Locale, HDate} from '@hebcal/hdate';
 import {empty} from './empty.js';
 import {checkFreshETag} from './etag.js';
 import {makeHebcalOptions, makeHebrewCalendar} from './calendar.js';

@@ -1,4 +1,4 @@
-import {HDate, months} from '@hebcal/core';
+import {HDate, months} from '@hebcal/hdate';
 import {eventsToClassicApi} from '@hebcal/rest-api';
 import dayjs from 'dayjs';
 import {basename} from 'node:path';

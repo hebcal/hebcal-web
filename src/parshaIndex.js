@@ -1,4 +1,5 @@
-import {HDate, ParshaEvent, getHolidaysOnDate, getSedra} from '@hebcal/core';
+import {ParshaEvent, getHolidaysOnDate, getSedra} from '@hebcal/core';
+import {HDate} from '@hebcal/hdate';
 import {Triennial} from '@hebcal/triennial';
 import {getSunsetAwareDate, expiresSaturdayNight} from './dateUtil.js';
 import {checkFreshETag} from './etag.js';

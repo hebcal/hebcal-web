@@ -1,5 +1,6 @@
 import {describe, it, expect} from 'vitest';
-import {HDate, Location, months} from '@hebcal/core';
+import {Location} from '@hebcal/core';
+import {HDate, months} from '@hebcal/hdate';
 import dayjs from 'dayjs';
 import {
   isoDateStringToDate,

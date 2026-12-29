@@ -1,4 +1,5 @@
-import {calendar, HDate, ParshaEvent, Locale, parshiot, getSedra} from '@hebcal/core';
+import {calendar, ParshaEvent, parshiot, getSedra} from '@hebcal/core';
+import {HDate, Locale} from '@hebcal/hdate';
 import {makeAnchor} from '@hebcal/rest-api';
 import {getLeyningForParshaHaShavua, getLeyningForParsha, parshaToString} from '@hebcal/leyning';
 import {Triennial, getTriennial, getTriennialForParshaHaShavua} from '@hebcal/triennial';

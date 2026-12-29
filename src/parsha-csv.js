@@ -3,7 +3,7 @@ import {PassThrough} from 'node:stream';
 import {getLeyningOnDate, formatAliyahWithBook} from '@hebcal/leyning';
 import {writeFullKriyahCsv} from '@hebcal/leyning/dist/esm/csv';
 import {writeTriennialCsv} from '@hebcal/triennial';
-import {HDate, months} from '@hebcal/core';
+import {HDate, months} from '@hebcal/hdate';
 
 const reFullKriyahIL = /^fullkriyah-il-(\d+).csv$/;
 const reFullKriyahDiaspora = /^fullkriyah-(\d+).csv$/;

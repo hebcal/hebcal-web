@@ -1,4 +1,5 @@
-import {flags, HDate, months, calendar, Event} from '@hebcal/core';
+import {flags, calendar, Event} from '@hebcal/core';
+import {HDate, months} from '@hebcal/hdate';
 import {getHolidayDescription} from '@hebcal/rest-api';
 import dayjs from 'dayjs';
 import createError from 'http-errors';
