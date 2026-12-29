@@ -62,6 +62,16 @@ describe('Advanced Sedrot Routes', () => {
     expect(response.type).toContain('csv');
   });
 
+  it.each([
+    '/sedrot/fullkriyah-999999.csv',
+    '/sedrot/fullkriyah-il-0.csv',
+    '/sedrot/triennial-5000-5002.csv',
+    '/sedrot/weekday-diaspora-999999.csv',
+  ])('returns 400 for out-of-range year in %s', async (url) => {
+    const response = await request(server).get(url);
+    expect(response.status).toBe(400);
+  });
+
   it('should return 200 for parsha year page', async () => {
     const response = await request(server)
         .get('/sedrot/5786');

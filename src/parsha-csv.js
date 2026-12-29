@@ -35,7 +35,15 @@ function sendCsv(ctx, filename, hyear, il, callback) {
   ctx.type = 'text/csv; charset=utf-8';
   ctx.response.attachment(filename);
   const pt = ctx.body = new PassThrough();
-  callback(pt, +hyear, il);
+  try {
+    callback(pt, +hyear, il);
+  } catch (err) {
+    // the year in the URL is one that @hebcal can't compute
+    if (err instanceof RangeError) {
+      ctx.throw(400, err.message);
+    }
+    throw err;
+  }
   pt.end();
 }
 
