@@ -1,23 +1,4 @@
-/**
- * Hours west of UTC to time zone, for legacy `dst=usa` URLs.
- * Uses the Zip-Codes.com convention, where 13-16 are Pacific islands
- * west of the date line.
- */
-const usaTzids = {
-  '0': 'UTC',
-  '4': 'America/Puerto_Rico',
-  '5': 'America/New_York',
-  '6': 'America/Chicago',
-  '7': 'America/Denver',
-  '8': 'America/Los_Angeles',
-  '9': 'America/Anchorage',
-  '10': 'Pacific/Honolulu',
-  '11': 'Pacific/Pago_Pago',
-  '13': 'Pacific/Funafuti',
-  '14': 'Pacific/Guam',
-  '15': 'Pacific/Palau',
-  '16': 'Pacific/Chuuk',
-};
+import {ZIPCODES_TZ_MAP} from '@hebcal/geo-sqlite';
 
 const euTzids = {
   '-2': 'Atlantic/Cape_Verde',
@@ -48,7 +29,8 @@ export function legacyTzToTzid(tz, dst) {
     case 'eu':
       return euTzids[String(offset)];
     case 'usa':
-      return usaTzids[String(offset * -1)];
+      // keyed by hours west of UTC
+      return ZIPCODES_TZ_MAP[offset * -1];
     default:
       return undefined;
   }
