@@ -6,6 +6,7 @@ import {geoposLegacy} from './urlArgs.js';
 import {GeoDb} from '@hebcal/geo-sqlite';
 import {getIpAddress} from './getIpAddress.js';
 import {isRobot} from './isRobot.js';
+import {legacyTzToTzid} from './legacyTz.js';
 import {nearestCity} from './nearestCity.js';
 import {xmlEsc} from './sanitize.js';
 
@@ -230,12 +231,7 @@ export function getLocationFromQuery(db, query) {
     }
     let tzid = query.tzid;
     if (empty(tzid) && !empty(query.tz) && !empty(query.dst)) {
-      tzid = Location.legacyTzToTzid(query.tz, query.dst);
-      if (!tzid && query.dst === 'none') {
-        const tz = Number.parseInt(query.tz, 10);
-        const plus = tz > 0 ? '+' : '';
-        tzid = `Etc/GMT${plus}${tz}`;
-      }
+      tzid = legacyTzToTzid(query.tz, query.dst);
     }
     if (empty(tzid)) {
       // attempt to guess timezone based on shape data

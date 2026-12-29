@@ -245,6 +245,9 @@ export function makeHebcalOptions(db, query) {
     const month = Number.parseInt(query.month, 10);
     if (month >= 1 && month <= 12) {
       options.month = month;
+      // A single month can't span multiple years; @hebcal/core rejects the combination
+      delete options.numYears;
+      delete query.ny;
     } else {
       delete query.month; // month=x is default, implies entire year
     }
