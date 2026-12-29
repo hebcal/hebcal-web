@@ -271,6 +271,19 @@ describe('makeDownloadProps multi-year download', () => {
     expect(makeDlUrlsForScript(ctx.state.url).icsMultiYear).toMatch(/^\/v4\/.+\/hebcal_2019_2025\.ics$/);
   });
 
+  it('omits numYears from the .ics for a single month', () => {
+    for (const yt of ['G', 'H']) {
+      const year = yt === 'H' ? 5787 : 2019;
+      const ctx = {state: {}};
+      const q = {v: '1', maj: 'on', year: String(year), yt, month: '3'};
+      makeDownloadProps(ctx, q, {year, isHebrewYear: yt === 'H', month: 3}, 7);
+      const q2 = decode(ctx.state.url.ics1year);
+      expect(q2.year).toBe(year);
+      expect(Number(q2.month)).toBe(3);
+      expect(q2.ny).toBeUndefined();
+    }
+  });
+
   it('sets the download modal state', () => {
     const ctx = {state: {}};
     makeDownloadProps(ctx, {v: '1', maj: 'on', year: '2019'}, {year: 2019}, 7);
