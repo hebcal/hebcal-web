@@ -247,9 +247,12 @@ export function makeDownloadProps(ctx, q, options, numYears) {
   const subFilename = getSubFilename(options.location);
   const emoji = typeof q.emoji === 'string' ? q.emoji : '1';
   const subical = downloadHref2(q, subFilename, {year: 'now', subscribe: '1', emoji}) + '.ics';
+  // hebcal-api-go expands a whole-year .ics with no numYears to several years,
+  // so "2019 only" must say ny=1. A single month has no use for numYears.
+  const oneYear = options.month ? {emoji} : {ny: '1', emoji};
   const url = ctx.state.url = {
     pdf: dlhref + '.pdf',
-    ics1year: downloadHref2(q, dlFilename, {ny: '1', emoji}) + '.ics',
+    ics1year: downloadHref2(q, dlFilename, oneYear) + '.ics',
     subical,
     webcal: subical.replace(/^https/, 'webcal').replace(/^http/, 'webcal'),
     gcal: subical.replace(/^https/, 'http'),

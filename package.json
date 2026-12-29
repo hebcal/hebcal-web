@@ -66,7 +66,7 @@
   },
   "dependencies": {
     "@hebcal/core": "^6.17.3",
-    "@hebcal/geo-sqlite": "^7.1.0",
+    "@hebcal/geo-sqlite": "^7.2.0",
     "@hebcal/hdate": "^0.23.3",
     "@hebcal/learning": "^6.13.2",
     "@hebcal/leyning": "^10.1.1",

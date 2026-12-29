@@ -204,3 +204,27 @@ describe('start/end date range clamp', () => {
     expect(makeHebcalOptions(null, query).numYears).toBe(1);
   });
 });
+
+describe('makeHebcalOptions ny= with month=', () => {
+  it('drops numYears when a single month is requested', () => {
+    const query = {maj: 'on', year: '2026', month: '3', ny: '5'};
+    const options = makeHebcalOptions(null, query);
+    expect(options.month).toBe(3);
+    expect(options).not.toHaveProperty('numYears');
+    expect(query).not.toHaveProperty('ny');
+  });
+
+  it('drops numYears for month=now', () => {
+    const options = makeHebcalOptions(null, {maj: 'on', year: 'now', month: 'now', ny: '2'});
+    expect(options.month).toBeGreaterThanOrEqual(1);
+    expect(options).not.toHaveProperty('numYears');
+  });
+
+  it('keeps numYears when month=x means the entire year', () => {
+    const query = {maj: 'on', year: '2026', month: 'x', ny: '5'};
+    const options = makeHebcalOptions(null, query);
+    expect(options).not.toHaveProperty('month');
+    expect(options.numYears).toBe(5);
+    expect(query.ny).toBe('5');
+  });
+});
