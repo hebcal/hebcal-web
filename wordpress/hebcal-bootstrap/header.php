@@ -34,9 +34,9 @@ if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').match
 <?php if ( hebcal_login_enabled() ) : ?>
     <ul class="navbar-nav ms-2 d-print-none">
       <li class="nav-item" id="acct-signin"><a class="nav-link" href="/login">
-        <svg class="icon icon-sm mt-n1"><use href="<?php echo esc_attr( HEBCAL_SPRITE ); ?>#bi-person-circle"></use></svg> Sign in</a></li>
+        <svg class="icon icon-sm mt-n1" aria-hidden="true"><use href="<?php echo esc_attr( HEBCAL_SPRITE ); ?>#bi-person-circle"></use></svg> Sign in</a></li>
       <li class="nav-item" id="acct-account" hidden><a class="nav-link" href="/account" title="Your account">
-        <svg class="icon icon-sm mt-n1"><use href="<?php echo esc_attr( HEBCAL_SPRITE ); ?>#bi-person-circle"></use></svg> Account</a></li>
+        <svg class="icon icon-sm mt-n1" aria-hidden="true"><use href="<?php echo esc_attr( HEBCAL_SPRITE ); ?>#bi-person-circle"></use></svg> Account</a></li>
     </ul>
     <script>
     (function(){try{var m=document.cookie.match(/(?:^|;\s*)C=([^;]*)/);

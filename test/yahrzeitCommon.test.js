@@ -340,25 +340,25 @@ describe('compactJsonToSave', () => {
   it('converts sunset "on" to 1', () => {
     const obj = {y1: '1990', m1: '5', d1: '15', t1: 'y', s1: 'on'};
     compactJsonToSave(obj);
-    expect(obj.s1).toBe(1);
+    expect(obj.s1).toBe(1); // NOSONAR: compactJsonToSave converts in place
   });
 
   it('converts sunset "off" to 0', () => {
     const obj = {y1: '1990', m1: '5', d1: '15', t1: 'y', s1: 'off'};
     compactJsonToSave(obj);
-    expect(obj.s1).toBe(0);
+    expect(obj.s1).toBe(0); // NOSONAR: compactJsonToSave converts in place
   });
 
   it('converts sunset numeric 1 to 1', () => {
     const obj = {y1: '1990', m1: '5', d1: '15', t1: 'y', s1: 1};
     compactJsonToSave(obj);
-    expect(obj.s1).toBe(1);
+    expect(obj.s1).toBe(1); // NOSONAR: compactJsonToSave converts in place
   });
 
   it('converts years string to a number', () => {
     const obj = {y1: '1990', m1: '5', d1: '15', t1: 'y', years: '20'};
     compactJsonToSave(obj);
-    expect(obj.years).toBe(20);
+    expect(obj.years).toBe(20); // NOSONAR: compactJsonToSave converts in place
   });
 
   it('removes noSaveFields: ulid, v, ref_url, ref_text, lastModified', () => {
@@ -401,7 +401,7 @@ describe('compactJsonToSave', () => {
     expect(obj.x2).toBe('2000-01-01');
     expect(obj.t1).toBe('y');
     expect(obj.t2).toBe('b');
-    expect(obj.years).toBe(10);
+    expect(obj.years).toBe(10); // NOSONAR: compactJsonToSave converts in place
   });
 });
 

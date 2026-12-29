@@ -5,7 +5,6 @@ import {GeoDb} from '@hebcal/geo-sqlite';
 import {
   DEFAULT_CANDLE_MINS,
   geonameIdCandleOffset,
-  geonameIdDefaultCandleMins,
 } from './candleMins.js';
 
 export const dailyLearningConfig = readJSON('./dailyLearningConfig.json');
@@ -22,7 +21,8 @@ export function protocNameToMethodSuffix(protocName) {
   return lower.charAt(0).toUpperCase() + lower.slice(1);
 }
 
-export {DEFAULT_CANDLE_MINS, geonameIdDefaultCandleMins};
+export {DEFAULT_CANDLE_MINS};
+export {geonameIdDefaultCandleMins} from './candleMins.js';
 
 export const hebcalFormDefaults = {
   maj: 'on',

@@ -35,7 +35,7 @@ emailModal.addEventListener('show.bs.modal', function() {
 
 function validateEmail(email) {
   // eslint-disable-next-line max-len
-  const re = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+  const re = /^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
   return re.test(String(email).toLowerCase());
 }
 
@@ -88,24 +88,25 @@ function doSubscribe(event) {
     options.signal = AbortSignal.timeout(9000);
   }
   fetch(resource, options).then(function(response) {
-    if (response.ok) {
-      response.json().then(function(data) {
-        if (data.alreadySubscribed) {
-          show(emailModalAlready);
-          hide(emailModalFailure);
-          hide(emailModalEntry);
-          hide(emailSubscribeBtn);
-        } else if (data.ok) {
-          show(emailModalSuccess);
-          hide(emailModalFailure);
-          hide(emailModalEntry);
-          hide(emailSubscribeBtn);
-        } else {
-          myFail(emailInput.value);
-        }
-      }).catch(function(err) {
-        myFail(err.message);
-      });
+    if (!response.ok) {
+      myFail(emailInput.value);
+      return null;
+    }
+    return response.json();
+  }).then(function(data) {
+    if (!data) {
+      return;
+    }
+    if (data.alreadySubscribed) {
+      show(emailModalAlready);
+      hide(emailModalFailure);
+      hide(emailModalEntry);
+      hide(emailSubscribeBtn);
+    } else if (data.ok) {
+      show(emailModalSuccess);
+      hide(emailModalFailure);
+      hide(emailModalEntry);
+      hide(emailSubscribeBtn);
     } else {
       myFail(emailInput.value);
     }

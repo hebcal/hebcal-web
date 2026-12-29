@@ -20,13 +20,13 @@
 export function insertHebDate(str) {
   const d = document;
   const s = d.currentScript;
-  const id = s && s.getAttribute('data-target');
+  const id = s?.dataset.target;
   const insert = () => {
     const t = id && d.getElementById(id);
     if (t) {
       t.textContent = str;
-    } else if (s && s.parentNode) {
-      s.parentNode.insertBefore(d.createTextNode(str), s);
+    } else if (s?.parentNode) {
+      s.before(d.createTextNode(str));
     }
   };
   if (id && !d.getElementById(id) && d.readyState === 'loading') {
@@ -134,13 +134,17 @@ export function greg2abs(dt) {
   const month = dt.getMonth() + 1;
   const py = year - 1;
   const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  let marchAdjust = 0;
+  if (month > 2) {
+    marchAdjust = leap ? -1 : -2;
+  }
   return (
     365 * py +
     Math.floor(py / 4) -
     Math.floor(py / 100) +
     Math.floor(py / 400) +
     Math.floor((367 * month - 362) / 12) +
-    (month <= 2 ? 0 : leap ? -1 : -2) +
+    marchAdjust +
     dt.getDate()
   );
 }

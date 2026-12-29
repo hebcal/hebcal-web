@@ -9,8 +9,8 @@
 set -e
 cd "$(dirname "$0")"
 
-npm install --no-save --no-audit --no-fund critical@9 playwright
-npx playwright install chromium
+npm install --no-save --no-audit --no-fund --ignore-scripts critical@9 playwright
+npx --no-install playwright install chromium
 
 SERVER_PID=
 if curl -s -o /dev/null http://localhost:8080/; then

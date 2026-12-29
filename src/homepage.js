@@ -304,7 +304,7 @@ const countdownGreetings = [
  * @return {string}
  */
 function expandLinkTemplate(template, href) {
-  return template.replace(/\[([^\]]+)\]/g,
+  return template.replace(/\[([^\]]+)\]/g, // NOSONAR: trusted template, linear regex
       (_, text) => `<a class="text-green1 text-nowrap" href="${href}">${text}</a>`);
 }
 
