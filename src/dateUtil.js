@@ -1,4 +1,5 @@
-import {HDate, months, greg, Zmanim, OmerEvent} from '@hebcal/core';
+import {HDate, months, daysInGregMonth} from '@hebcal/hdate';
+import {Zmanim, OmerEvent} from '@hebcal/core';
 import createError from 'http-errors';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc.js';
@@ -72,7 +73,7 @@ export function makeGregDate(gy, gm, gd) {
   } else if (yy < -3760) {
     throw createError(400, `Gregorian year ${gy} is before Hebrew year 1`);
   }
-  const maxDay = greg.daysInMonth(mm, yy);
+  const maxDay = daysInGregMonth(mm, yy);
   if (dd < 1 || dd > maxDay) {
     throw createError(400, `Gregorian day ${dd} out of valid range for ${mm}/${yy}`);
   }

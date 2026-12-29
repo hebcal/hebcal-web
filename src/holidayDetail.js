@@ -1,4 +1,5 @@
-import {flags, greg, HDate, calendar, Locale, months, Event, ParshaEvent,
+import {HDate, Locale, months, greg2abs} from '@hebcal/hdate';
+import {flags, calendar, Event, ParshaEvent,
   HolidayEvent, getSedra, holidayDesc as hdesc} from '@hebcal/core';
 import {getLeyningKeyForEvent, getLeyningForHolidayKey, getLeyningForHoliday,
   getLeyningForParshaHaShavua, hasFestival} from '@hebcal/leyning';
@@ -50,7 +51,7 @@ for (const [holiday, meta] of Object.entries(holidayMeta)) {
  * @return {any[]}
  */
 function makeOccursOn(events, holiday, il) {
-  const nowAbs = greg.greg2abs(new Date());
+  const nowAbs = greg2abs(new Date());
   const occursOn = events
       .filter((ev) => holiday === ev.basename())
       .map((ev) => eventToHolidayItem(ev, il));
