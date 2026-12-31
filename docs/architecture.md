@@ -90,6 +90,7 @@ Every key is optional in dev; features self-disable without theirs.
 | Keys | Used by |
 |---|---|
 | `hebcal.mysql.{host,port,user,password,dbname}` | `db.js` |
+| `hebcal.mysql.tls` | `db.js`: `skip-verify`, `true` or `false` (default). A `caching_sha2_password` user needs TLS |
 | `hebcal.email.shabbat.{host,user,password}` | SMTP for confirmation mail |
 | `hebcal.geoip.{socket,host,port}` | `geoip.js` |
 | `hebcal.google.oauth.{client_id,client_secret,redirect_uri,disabled}` | `oauthGoogle.js` |

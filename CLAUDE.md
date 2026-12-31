@@ -95,6 +95,16 @@ stale npm metadata: `npm install --prefer-online`.
 - Bumping `config.mainCss`/`config.sprite` in `package.json` also means
   updating `wordpress/hebcal-bootstrap/functions.php`.
 
+## Database user migration
+
+**Planned move from `mradwin_hebcal` to `hebcal_app`** (proposed December 2026):
+a second, `caching_sha2_password` database user runs in parallel, and each host
+opts in through `hebcal.mysql.{user,password,tls}` in its own
+`/etc/hebcal-dot-com.ini`. Set `hebcal.mysql.tls=skip-verify` on a host **before** switching
+its user: without TLS, mysql2 fails with `PUBLIC_KEY_RETRIEVAL_NOT_ALLOWED`
+whenever the server does not have the login cached. The steps and
+their status are in hebcal-devops' `CLAUDE.md`, under "MySQL accounts".
+
 ## Testing rules
 
 - Route tests use one server per file: `makeServer(app)` from
