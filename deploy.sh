@@ -1,6 +1,6 @@
 #!/bin/sh
 
-set -x
+set -ex
 
 compress_file() {
     file=$1
