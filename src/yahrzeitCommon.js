@@ -119,7 +119,10 @@ export async function getYahrzeitDetailsFromDb(ctx, id) {
           ctx.logger.warn(err);
         });
   }
-  const sql2 = 'REPLACE INTO yahrzeit_atime (id, ts) VALUES (?, NOW())';
+  // Stamp the last access at most once every 20 hours: clients poll many times
+  // a day, and an update that leaves ts as it was writes nothing to disk.
+  const sql2 = 'INSERT INTO yahrzeit_atime (id, ts) VALUES (?, NOW())' +
+    ' ON DUPLICATE KEY UPDATE ts = IF(ts < NOW() - INTERVAL 20 HOUR, NOW(), ts)';
   db.execute({sql: sql2, values: [id], timeout: shortTimeout})
       .catch((err) => {
         ctx.logger.warn(err);
